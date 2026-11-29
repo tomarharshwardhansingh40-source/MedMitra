@@ -9,8 +9,11 @@ export const apiClient = axios.create({
   timeout: 30000,
 });
 
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 export async function analyzeReport(payload) {
   if (USE_MOCK || !API_BASE_URL) {
+    await delay(2400);
     return { data: mockAnalysis, isMock: true };
   }
 
@@ -18,7 +21,14 @@ export async function analyzeReport(payload) {
     const response = await apiClient.post('/api/analyze', payload);
     return { data: response.data, isMock: false };
   } catch (error) {
+    if (error?.response?.status === 422) {
+      const validationError = new Error("This doesn't look like a medical report.");
+      validationError.status = 422;
+      throw validationError;
+    }
+
     console.warn('API request failed, falling back to mock analysis:', error?.message);
+    await delay(1800);
     return { data: mockAnalysis, isMock: true };
   }
 }

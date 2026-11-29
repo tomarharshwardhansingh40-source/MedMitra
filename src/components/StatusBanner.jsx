@@ -80,18 +80,15 @@ const StatusBanner = memo(function StatusBanner({ overallStatus, reportType, urg
       )}
 
       <div
-        className={`rounded-2xl border p-5 shadow-card transition-colors duration-300 sm:p-6 ${theme.container}`}
+        className={`rounded-2xl border p-5 transition-colors duration-200 sm:p-6 ${theme.container}`}
       >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5 sm:items-center">
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 18, delay: 0.08 }}
-              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-sm ${theme.iconWrap}`}
+            <div
+              className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${theme.iconWrap}`}
             >
               <StatusIcon className="h-6 w-6" aria-hidden="true" />
-            </motion.div>
+            </div>
 
             <div>
               <div className="flex flex-wrap items-center gap-2">

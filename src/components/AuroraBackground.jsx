@@ -1,47 +1,8 @@
-import { useEffect, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-
 export default function AuroraBackground() {
-  const prefersReducedMotion = useReducedMotion();
-  const [tabHidden, setTabHidden] = useState(
-    typeof document !== 'undefined' ? document.hidden : false
-  );
-
-  useEffect(() => {
-    const onVisChange = () => setTabHidden(document.hidden);
-    document.addEventListener('visibilitychange', onVisChange);
-    return () => document.removeEventListener('visibilitychange', onVisChange);
-  }, []);
-
-  const shouldAnimate = !prefersReducedMotion && !tabHidden;
-
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-    >
-      <div className="aurora-grid absolute inset-0" />
-
-      {/* Max 2 infinite background animations: Indigo + Cyan/Violet */}
-      <motion.div
-        animate={
-          shouldAnimate
-            ? { x: [0, 32, -16, 0], y: [0, -24, 14, 0] }
-            : undefined
-        }
-        transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -left-28 -top-24 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl dark:bg-indigo-500/20 sm:h-[26rem] sm:w-[26rem]"
-      />
-
-      <motion.div
-        animate={
-          shouldAnimate
-            ? { x: [0, -28, 18, 0], y: [0, 28, -18, 0] }
-            : undefined
-        }
-        transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-        className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-cyan-400/25 blur-3xl dark:bg-cyan-500/18 sm:h-[24rem] sm:w-[24rem]"
-      />
-    </div>
+      className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[440px] bg-[radial-gradient(ellipse_75%_60%_at_50%_0%,rgba(79,70,229,0.06),transparent_70%)] dark:bg-[radial-gradient(ellipse_75%_60%_at_50%_0%,rgba(79,70,229,0.13),transparent_70%)]"
+    />
   );
 }

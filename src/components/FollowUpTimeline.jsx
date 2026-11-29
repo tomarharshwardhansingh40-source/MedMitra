@@ -53,7 +53,7 @@ const FollowUpTimeline = memo(function FollowUpTimeline({ followUpTests = [] }) 
                 whileInView={{ scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ delay: idx * 0.09 + 0.1, type: 'spring', stiffness: 360, damping: 18 }}
-                className="absolute -left-[20px] top-4 h-3.5 w-3.5 rounded-full border-2 border-white bg-indigo-600 shadow-sm dark:border-[#0a0a1f] dark:bg-cyan-400"
+                className="absolute -left-[20px] top-4 h-3.5 w-3.5 rounded-full border-2 border-white bg-indigo-600 dark:border-[#0b0d12] dark:bg-cyan-400"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-bold text-[var(--text)]">{item.test}</p>

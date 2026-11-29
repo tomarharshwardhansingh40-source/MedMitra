@@ -31,18 +31,18 @@ export default function Modal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
         >
           <motion.div
             role="dialog"
             aria-modal="true"
             aria-labelledby={ariaLabelledBy}
-            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 18 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.94, y: 12 }}
-            transition={{ type: 'spring', stiffness: 300, damping: 26 }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
             onClick={(e) => e.stopPropagation()}
-            className={`aurora-card relative w-full max-w-lg rounded-3xl bg-white p-5 shadow-soft dark:bg-[#10102b] sm:p-7 ${className}`}
+            className={`relative w-full max-w-lg rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-soft sm:p-7 ${className}`}
           >
             {onClose && (
               <button

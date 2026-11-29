@@ -151,7 +151,7 @@ const DietPlanner = memo(function DietPlanner({ dietPlan }) {
                   >
                     <span
                       aria-hidden="true"
-                      className="absolute -left-[19px] top-4 h-3 w-3 rounded-full border-2 border-white bg-indigo-600 dark:border-[#0a0a1f] dark:bg-cyan-400"
+                      className="absolute -left-[19px] top-4 h-3 w-3 rounded-full border-2 border-white bg-indigo-600 dark:border-[#0b0d12] dark:bg-cyan-400"
                     />
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-indigo-700 dark:text-cyan-300">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />

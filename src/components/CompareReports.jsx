@@ -186,7 +186,7 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
                           initial={prefersReducedMotion ? false : { scale: 0.6, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
                           transition={{ type: 'spring', stiffness: 320, damping: 20, delay: idx * 0.04 }}
-                          className="flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold capitalize dark:bg-[#0a0a1f]/70"
+                          className="flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-medium capitalize dark:bg-[#0b0d12]/80"
                         >
                           <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{verdict}</span>

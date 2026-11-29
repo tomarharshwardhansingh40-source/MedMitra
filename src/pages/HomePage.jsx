@@ -2,60 +2,55 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Activity,
   ArrowRight,
-  CheckCircle2,
   GitCompare,
   Globe2,
-  HeartPulse,
-  Lock,
-  MessageSquareText,
   Share2,
-  Sparkles,
   Stethoscope,
-  Users,
   Volume2,
 } from 'lucide-react';
 import Hero from '../components/Hero';
-import TestMarquee from '../components/TestMarquee';
 import ScrollStorySection from '../components/ScrollStorySection';
-import Card from '../components/ui/Card';
-import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
-import AnimatedNumber from '../components/ui/AnimatedNumber';
-import SectionHeading from '../components/ui/SectionHeading';
 import SectionReveal from '../components/ui/SectionReveal';
 import { FAQ_ITEMS } from '../data/learnGlossary';
 import { useReport } from '../context/ReportContext';
 
 const FEATURE_HIGHLIGHTS = [
-  { icon: Globe2, title: '7 Indian Languages', desc: 'Read summaries and chat in the language your family prefers.' },
-  { icon: Activity, title: 'Visual Range Bars', desc: 'Spot Normal, Low, High, and Critical values at a glance.' },
-  { icon: Stethoscope, title: '5 Doctor Questions', desc: 'Copy or export a clean PDF summary before your clinic visit.' },
-  { icon: Volume2, title: 'Read Aloud & Voice', desc: 'Listen with word highlights or ask follow-up questions by voice.' },
-  { icon: GitCompare, title: 'Compare Reports', desc: 'Track what improved or changed since your previous report.' },
-  { icon: Share2, title: 'WhatsApp & Print', desc: 'Share plain-language summaries with family or print cleanly.' },
-];
-
-const WHO_ITS_FOR = [
   {
-    role: 'Patients after lab tests',
-    quote: 'Instead of panicking over unfamiliar medical terms while waiting for my appointment, I understood my CBC and sugar report in half a minute.',
-    tag: 'Clarity before the visit',
+    icon: Globe2,
+    title: '7 Indian languages',
+    desc: 'Read plain-language summaries and ask Saathi in English, Hindi, Hinglish, Marathi, Tamil, Bengali, or Gujarati.',
   },
   {
-    role: 'Caregivers & families',
-    quote: 'Explaining my parents’ cholesterol report in Hindi and taking a printed list of 5 questions to the doctor made the consultation so much smoother.',
-    tag: 'Hindi & regional support',
+    icon: Activity,
+    title: 'Visual range bars',
+    desc: 'Spot Normal, Low, High, and Critical markers on clean inline range bars with no clutter.',
   },
   {
-    role: 'Annual preventive checkups',
-    quote: 'Comparing this year’s lipid numbers against last year’s report showed me exactly which habits worked.',
-    tag: 'Track trends over time',
+    icon: Stethoscope,
+    title: '5 doctor questions',
+    desc: 'Prepare focused questions tailored to your results and export a clean PDF for your visit.',
+  },
+  {
+    icon: Volume2,
+    title: 'Read aloud & voice chat',
+    desc: 'Listen to your summary and ask Saathi follow-up questions using your voice.',
+  },
+  {
+    icon: GitCompare,
+    title: 'Compare past reports',
+    desc: 'Place an earlier report side by side to see which numbers improved or changed.',
+  },
+  {
+    icon: Share2,
+    title: 'Share or print cleanly',
+    desc: 'Send a clear summary to family on WhatsApp or print a tidy doctor-visit sheet.',
   },
 ];
 
 export default function HomePage() {
   const navigate = useNavigate();
-  const { loadSample, setWelcomeOpen } = useReport();
+  const { loadSample } = useReport();
 
   const handleTrySample = () => {
     loadSample();
@@ -69,208 +64,89 @@ export default function HomePage() {
         onScrollToUpload={() => navigate('/analyze')}
       />
 
-      {/* Counter strip (counts up when visible) + Trust strip */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
-        <div className="grid gap-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-card sm:grid-cols-3 sm:p-6">
-          <div className="flex items-center gap-3.5 rounded-2xl p-2">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-              <Globe2 className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-2xl font-extrabold text-[var(--text)]">
-                <AnimatedNumber value={7} /> Languages
-              </p>
-              <p className="text-xs text-[var(--muted)]">English, Hindi, Hinglish &amp; regional</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5 rounded-2xl p-2">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-              <Lock className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-2xl font-extrabold text-[var(--text)]">
-                <AnimatedNumber value={0} /> Stored Files
-              </p>
-              <p className="text-xs text-[var(--muted)]">Processed strictly in memory only</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3.5 rounded-2xl p-2">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-              <HeartPulse className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-2xl font-extrabold text-[var(--text)]">
-                <AnimatedNumber value={30} suffix="s" /> Clarity
-              </p>
-              <p className="text-xs text-[var(--muted)]">Quick tour &amp; doctor-visit prep</p>
-            </div>
-          </div>
-        </div>
-      </SectionReveal>
-
-      {/* Infinite test names marquee (pauses on hover) */}
-      <TestMarquee />
-
-      {/* Sticky 3-step scroll storytelling */}
+      {/* 3-step section */}
       <ScrollStorySection />
 
-      {/* Sample result preview */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <Card className="rounded-3xl" padding="p-6 sm:p-8">
-          <div className="grid items-center gap-6 lg:grid-cols-12">
-            <div className="space-y-3 lg:col-span-6">
-              <Badge tone="brand">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Live Interactive Preview
-              </Badge>
-              <h2 className="text-xl font-extrabold text-[var(--text)] sm:text-2xl">
-                See what an explained report looks like
-              </h2>
-              <p className="text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-                Explore a realistic CBC, Blood Sugar &amp; Lipid Profile breakdown — complete with
-                health score gauge, Body Systems Map, Indian diet planner, and 5 doctor questions.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button onClick={handleTrySample}>
-                  <span>Open interactive sample report</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" onClick={() => setWelcomeOpen(true)}>
-                  Quick tour
-                </Button>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6">
-              {[
-                { name: 'Fasting Blood Glucose', val: '265 mg/dL', status: 'Critical', tone: 'critical' },
-                { name: 'Hemoglobin (Hb)', val: '11.4 g/dL', status: 'Low', tone: 'warning' },
-                { name: 'LDL Cholesterol', val: '142 mg/dL', status: 'High', tone: 'warning' },
-                { name: 'HDL Cholesterol', val: '46 mg/dL', status: 'Normal', tone: 'normal' },
-              ].map((row) => (
-                <div
-                  key={row.name}
-                  className="rounded-2xl border border-[var(--border)] bg-indigo-50/30 p-3.5 dark:bg-white/5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-[var(--text)]">{row.name}</span>
-                    <Badge tone={row.tone}>{row.status}</Badge>
-                  </div>
-                  <p className="mt-2 text-lg font-extrabold text-[var(--text)]">{row.val}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Card>
-      </SectionReveal>
-
-      {/* Feature grid */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      {/* Clean 2-column feature text list with small icons (no boxed cards) */}
+      <SectionReveal className="mx-auto max-w-5xl border-t border-[var(--border)] px-4 py-14 sm:px-6 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="Built for Real Patients"
-            title="Everything you need after getting lab results"
-          />
+          <div className="max-w-xl">
+            <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+              Built for patients
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+              Everything you need after getting lab results
+            </h2>
+          </div>
           <Link to="/features">
             <Button variant="secondary" size="sm">
-              <span>Explore all features</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>All features</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           </Link>
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
           {FEATURE_HIGHLIGHTS.map(({ icon: Icon, title, desc }) => (
-            <Card key={title}>
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <h3 className="mt-3 text-base font-bold text-[var(--text)]">{title}</h3>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">{desc}</p>
-            </Card>
-          ))}
-        </div>
-      </SectionReveal>
-
-      {/* Who it's for */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <SectionHeading
-          eyebrow="Who It’s For"
-          title="Helpful across every kind of health checkup"
-        />
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {WHO_ITS_FOR.map((item) => (
-            <Card key={item.role} className="flex flex-col justify-between">
+            <div key={title} className="flex items-start gap-3.5">
+              <Icon
+                className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-cyan-400"
+                aria-hidden="true"
+              />
               <div>
-                <Badge tone="brand">{item.tag}</Badge>
-                <p className="mt-3 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-                  “{item.quote}”
-                </p>
+                <h3 className="text-base font-bold text-[var(--text)]">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
               </div>
-              <p className="mt-4 flex items-center gap-2 text-xs font-bold text-[var(--text)]">
-                <Users className="h-4 w-4 text-indigo-600 dark:text-cyan-400" aria-hidden="true" />
-                {item.role}
-              </p>
-            </Card>
+            </div>
           ))}
         </div>
       </SectionReveal>
 
-      {/* FAQ Preview */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      {/* One FAQ preview */}
+      <SectionReveal className="mx-auto max-w-5xl border-t border-[var(--border)] px-4 py-14 sm:px-6 lg:py-24">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="Common Questions"
-            title="Privacy, accuracy & medical safety"
-          />
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+              Common questions
+            </p>
+            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+              Privacy, accuracy &amp; medical safety
+            </h2>
+          </div>
           <Link to="/faq">
             <Button variant="secondary" size="sm">
-              <span>View all 8 FAQs</span>
-              <ArrowRight className="h-3.5 w-3.5" />
+              <span>View all FAQs</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
           </Link>
         </div>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-8 divide-y divide-[var(--border)] border-y border-[var(--border)]">
           {FAQ_ITEMS.slice(0, 3).map((item) => (
-            <Card key={item.q}>
-              <h3 className="flex items-start gap-2 text-sm font-bold text-[var(--text)]">
-                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 dark:text-cyan-400" aria-hidden="true" />
-                <span>{item.q}</span>
-              </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">{item.a}</p>
-            </Card>
+            <div key={item.q} className="py-5">
+              <h3 className="text-base font-bold text-[var(--text)]">{item.q}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">{item.a}</p>
+            </div>
           ))}
         </div>
       </SectionReveal>
 
-      {/* Final CTA */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 pb-14 pt-6 sm:px-6">
-        <div className="brand-gradient rounded-3xl p-7 text-center text-white shadow-soft sm:p-10">
-          <MessageSquareText className="mx-auto h-8 w-8 opacity-90" aria-hidden="true" />
-          <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
-            Ready to understand your report?
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-xs text-indigo-100 sm:text-sm">
-            Upload a lab photo or PDF for instant explanations — private, fast, and free to try.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/analyze"
-              className="rounded-2xl bg-white px-6 py-3 text-sm font-bold text-indigo-700 shadow-sm transition-transform hover:-translate-y-0.5"
-            >
-              Analyze my report
-            </Link>
-            <button
-              type="button"
-              onClick={handleTrySample}
-              className="rounded-2xl border border-white/40 bg-white/10 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/20"
-            >
-              Try sample report
-            </button>
-          </div>
+      {/* One calm final CTA */}
+      <SectionReveal className="mx-auto max-w-5xl border-t border-[var(--border)] px-4 py-14 text-center sm:px-6 lg:py-24">
+        <h2 className="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+          Ready to understand your report?
+        </h2>
+        <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+          Upload a lab photo or PDF for clear explanations — private, processed in memory, and free to try.
+        </p>
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+          <Button size="lg" onClick={() => navigate('/analyze')}>
+            <span>Analyze my report</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button variant="secondary" size="lg" onClick={handleTrySample}>
+            Try sample report
+          </Button>
         </div>
       </SectionReveal>
     </div>

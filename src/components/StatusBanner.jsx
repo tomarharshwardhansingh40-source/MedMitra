@@ -1,12 +1,11 @@
 import { memo } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
 import { AlertOctagon, AlertTriangle, CheckCircle2, PhoneCall, Siren } from 'lucide-react';
 import Badge from './ui/Badge';
 
 const STATUS_THEMES = {
   'Mostly Normal': {
     container:
-      'border-green-200 bg-status-normal-bg text-green-950 shadow-glow-normal dark:border-green-800/60 dark:text-green-100',
+      'border-green-200 bg-status-normal-bg text-green-950 dark:border-green-800/60 dark:text-green-100',
     iconWrap:
       'bg-green-100 text-status-normal dark:bg-green-900/60 dark:text-green-400',
     badgeTone: 'normal',
@@ -15,7 +14,7 @@ const STATUS_THEMES = {
   },
   'Needs Attention': {
     container:
-      'border-amber-200 bg-status-attention-bg text-amber-950 shadow-glow-attention dark:border-amber-800/60 dark:text-amber-100',
+      'border-amber-200 bg-status-attention-bg text-amber-950 dark:border-amber-800/60 dark:text-amber-100',
     iconWrap:
       'bg-amber-100 text-status-attention dark:bg-amber-900/60 dark:text-amber-300',
     badgeTone: 'warning',
@@ -24,7 +23,7 @@ const STATUS_THEMES = {
   },
   'Consult Doctor Soon': {
     container:
-      'border-red-200 bg-status-critical-bg text-red-950 shadow-glow-critical dark:border-red-800/60 dark:text-red-100',
+      'border-red-200 bg-status-critical-bg text-red-950 dark:border-red-800/60 dark:text-red-100',
     iconWrap:
       'bg-red-100 text-status-critical dark:bg-red-900/60 dark:text-red-300',
     badgeTone: 'critical',
@@ -34,7 +33,6 @@ const STATUS_THEMES = {
 };
 
 const StatusBanner = memo(function StatusBanner({ overallStatus, reportType, urgentFlag }) {
-  const prefersReducedMotion = useReducedMotion();
   const theme = STATUS_THEMES[overallStatus] || STATUS_THEMES['Needs Attention'];
   const StatusIcon = theme.Icon;
 
@@ -43,26 +41,13 @@ const StatusBanner = memo(function StatusBanner({ overallStatus, reportType, urg
       {urgentFlag?.isUrgent && (
         <div
           role="alert"
-          className="relative overflow-hidden rounded-2xl border border-red-300 bg-status-critical-bg p-4 shadow-glow-critical transition-colors duration-300 dark:border-red-700 sm:p-5"
+          className="relative overflow-hidden rounded-2xl border border-red-300 bg-status-critical-bg p-4 transition-colors duration-200 dark:border-red-700 sm:p-5"
         >
-          {!prefersReducedMotion && (
-            <motion.div
-              aria-hidden="true"
-              animate={{ opacity: [0.25, 0.6, 0.25], scale: [0.99, 1.01, 0.99] }}
-              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
-              className="pointer-events-none absolute inset-0 rounded-2xl bg-red-500/10"
-            />
-          )}
           <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3.5">
-              <motion.div
-                initial={{ scale: 0, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 18 }}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-status-critical text-white shadow-sm"
-              >
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-status-critical text-white shadow-sm">
                 <Siren className="h-5 w-5" aria-hidden="true" />
-              </motion.div>
+              </div>
               <div>
                 <p className="text-sm font-bold text-red-900 dark:text-red-200 sm:text-base">
                   Urgent Medical Attention Suggested

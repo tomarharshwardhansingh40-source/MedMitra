@@ -11,13 +11,11 @@ export default function EmptyIllustration({ variant = 'empty', title, subtitle }
       transition={{ duration: 0.25 }}
       className="flex flex-col items-center justify-center px-4 py-6 text-center"
     >
-      <motion.svg
+      <svg
         viewBox="0 0 96 96"
         className="h-16 w-16"
         fill="none"
         aria-hidden="true"
-        animate={prefersReducedMotion ? undefined : { y: [0, -4, 0] }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
       >
         <circle
           cx="48"
@@ -36,7 +34,7 @@ export default function EmptyIllustration({ variant = 'empty', title, subtitle }
           width="36"
           height="46"
           rx="6"
-          className="fill-white stroke-slate-300 dark:fill-[#131336] dark:stroke-white/20"
+          className="fill-white stroke-slate-300 dark:fill-[#12151d] dark:stroke-white/20"
           strokeWidth="2"
         />
         {isError ? (
@@ -54,7 +52,7 @@ export default function EmptyIllustration({ variant = 'empty', title, subtitle }
             strokeLinecap="round"
           />
         )}
-      </motion.svg>
+      </svg>
 
       {title && (
         <p className="mt-3 text-sm font-semibold text-[var(--text)]">{title}</p>

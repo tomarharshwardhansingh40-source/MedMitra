@@ -854,14 +854,8 @@ export default function SaathiAgent() {
           <button
             type="button"
             onClick={openDesktopDock}
-            className="relative inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-[1.02] hover:bg-indigo-700 dark:bg-indigo-500"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-soft transition-colors hover:bg-indigo-700 dark:bg-indigo-500"
           >
-            {!hasOpenedAgent && !prefersReducedMotion && (
-              <span
-                className="absolute inset-0 -z-10 animate-ping rounded-full bg-indigo-500/35"
-                aria-hidden="true"
-              />
-            )}
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             <span>Ask Saathi</span>
           </button>
@@ -875,14 +869,8 @@ export default function SaathiAgent() {
             type="button"
             onClick={openMobileSheet}
             aria-label="Ask Saathi"
-            className="relative inline-flex min-h-[44px] items-center gap-2 rounded-full bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-transform active:scale-95 dark:bg-indigo-500"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-soft transition-colors active:scale-95 dark:bg-indigo-500"
           >
-            {!hasOpenedAgent && !prefersReducedMotion && (
-              <span
-                className="absolute inset-0 -z-10 animate-ping rounded-full bg-indigo-500/35"
-                aria-hidden="true"
-              />
-            )}
             <MessageCircle className="h-4 w-4" aria-hidden="true" />
             <span>Ask Saathi</span>
           </button>

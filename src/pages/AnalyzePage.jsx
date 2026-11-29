@@ -17,7 +17,6 @@ import {
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import Tabs from '../components/ui/Tabs';
-import SectionHeading from '../components/ui/SectionHeading';
 import EmptyIllustration from '../components/ui/EmptyIllustration';
 import ScanLoader from '../components/ScanLoader';
 import { blobToBase64, downscaleImageToJpeg } from '../lib/imageUtils';
@@ -179,23 +178,28 @@ export default function AnalyzePage() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-12">
+    <div className="mx-auto max-w-xl px-4 py-14 sm:px-6 lg:py-24">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SectionHeading
-          eyebrow="3-Step Wizard"
-          title="Analyze your medical report"
-          subtitle="Upload a clear lab photo or PDF. Never stored on our servers."
-        />
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+            Step {step} of 3
+          </p>
+          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+            Analyze your report
+          </h1>
+          <p className="mt-1 text-sm text-[var(--muted)]">
+            Upload a clear lab photo or PDF. Never stored on our servers.
+          </p>
+        </div>
         <Button variant="secondary" size="sm" onClick={handleSample}>
-          <Sparkles className="h-3.5 w-3.5 text-violet-600 dark:text-cyan-400" aria-hidden="true" />
-          <span>Try sample report</span>
+          Try sample report
         </Button>
       </div>
 
-      {/* Clear Progress Stepper */}
+      {/* Minimal hairline progress stepper */}
       <ol
         aria-label="Upload wizard steps"
-        className="mt-6 grid grid-cols-3 gap-2 sm:gap-3"
+        className="mt-8 grid grid-cols-3 gap-2 border-y border-[var(--border)] py-3"
       >
         {WIZARD_STEPS.map((s) => {
           const isDone = step > s.num;
@@ -203,21 +207,21 @@ export default function AnalyzePage() {
           return (
             <li
               key={s.num}
-              className={`flex items-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
+              className={`flex items-center gap-2 text-xs font-medium sm:text-sm ${
                 isCurrent
-                  ? 'brand-gradient border-transparent text-white shadow-soft'
+                  ? 'font-bold text-indigo-600 dark:text-cyan-400'
                   : isDone
-                    ? 'border-green-200 bg-status-normal-bg text-status-normal dark:border-green-800/60 dark:text-green-300'
-                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
+                    ? 'text-status-normal'
+                    : 'text-[var(--muted)]'
               }`}
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   isCurrent
-                    ? 'bg-white/20 text-white'
+                    ? 'bg-indigo-600 text-white dark:bg-indigo-500'
                     : isDone
                       ? 'bg-status-normal text-white'
-                      : 'bg-slate-200/70 text-[var(--muted)] dark:bg-white/10'
+                      : 'border border-[var(--border)] text-[var(--muted)]'
                 }`}
               >
                 {isDone ? <Check className="h-3.5 w-3.5" /> : s.num}
@@ -228,7 +232,7 @@ export default function AnalyzePage() {
         })}
       </ol>
 
-      <div className="mt-6">
+      <div className="mt-8">
         <AnimatePresence mode="wait">
           {loading ? (
             <ScanLoader key="wizard-loader" file={selectedFile} stage={stage} />
@@ -238,46 +242,41 @@ export default function AnalyzePage() {
               initial={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, x: direction * 28 }
+                  : { opacity: 0, x: direction * 16 }
               }
               animate={{ opacity: 1, x: 0 }}
               exit={
                 prefersReducedMotion
                   ? { opacity: 0 }
-                  : { opacity: 0, x: -direction * 28 }
+                  : { opacity: 0, x: -direction * 16 }
               }
-              transition={{ duration: 0.22, ease: 'easeOut' }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
             >
-              <Card padding="p-5 sm:p-8" className="rounded-3xl">
+              <Card padding="p-6 sm:p-8" className="rounded-2xl">
               {step === 1 && (
                 <div className="space-y-6">
                   <div>
-                    <h2 className="text-lg font-extrabold text-[var(--text)] sm:text-xl">
+                    <h2 className="text-lg font-bold text-[var(--text)] sm:text-xl">
                       1. Upload your lab report
                     </h2>
-                    <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">
+                    <p className="mt-1 text-sm text-[var(--muted)]">
                       JPG, PNG, WEBP images (auto-resized under 1 MB) or PDFs up to 4 MB.
                     </p>
                   </div>
 
-                  <motion.div
+                  <div
                     onDragOver={(e) => {
                       e.preventDefault();
                       setIsDragging(true);
                     }}
                     onDragLeave={() => setIsDragging(false)}
                     onDrop={handleDrop}
-                    animate={
-                      isDragging && !prefersReducedMotion
-                        ? { scale: [1, 1.01, 1] }
-                        : { scale: 1 }
-                    }
-                    className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition-colors sm:p-10 ${
+                    className={`relative rounded-xl border border-dashed p-6 text-center transition-colors sm:p-10 ${
                       isDragging
-                        ? 'border-indigo-500 bg-indigo-50/80 ring-4 ring-indigo-200/70 dark:bg-indigo-500/15'
+                        ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-500/10'
                         : selectedFile
-                          ? 'border-indigo-300 bg-indigo-50/35 dark:border-indigo-500/40 dark:bg-indigo-500/10'
-                          : 'border-[var(--border)] bg-slate-50/70 hover:border-indigo-400 dark:bg-white/[0.03]'
+                          ? 'border-indigo-300 bg-indigo-50/30 dark:border-indigo-500/40 dark:bg-indigo-500/10'
+                          : 'border-[var(--border)] bg-slate-50/60 hover:border-indigo-400 dark:bg-white/[0.02]'
                     }`}
                   >
                     <input
@@ -294,45 +293,31 @@ export default function AnalyzePage() {
                         htmlFor="wizard-file-input"
                         className="flex cursor-pointer flex-col items-center justify-center gap-3"
                       >
-                        <motion.div
-                          animate={
-                            prefersReducedMotion
-                              ? undefined
-                              : isDragging
-                                ? { y: [0, -8, 0] }
-                                : { y: [0, -4, 0] }
-                          }
-                          transition={{
-                            duration: isDragging ? 0.65 : 2.8,
-                            repeat: Infinity,
-                            ease: 'easeInOut',
-                          }}
-                          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300"
-                        >
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-cyan-400">
                           {preparingFile ? (
-                            <Loader2 className="h-7 w-7 animate-spin" />
+                            <Loader2 className="h-6 w-6 animate-spin" />
                           ) : (
-                            <UploadCloud className="h-7 w-7" />
+                            <UploadCloud className="h-6 w-6" />
                           )}
-                        </motion.div>
-                        <p className="text-sm font-semibold text-[var(--text)] sm:text-base">
+                        </div>
+                        <p className="text-sm font-medium text-[var(--text)] sm:text-base">
                           {preparingFile
                             ? 'Optimizing image...'
                             : 'Drag & drop your report, or tap to browse'}
                         </p>
                       </label>
                     ) : (
-                      <div className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left">
+                      <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 text-left">
                         <div className="flex min-w-0 items-center gap-3.5">
                           {selectedFile.isPdf ? (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-                              <FileText className="h-7 w-7" />
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-cyan-400">
+                              <FileText className="h-6 w-6" />
                             </div>
                           ) : (
                             <img
                               src={selectedFile.previewUrl}
                               alt={selectedFile.name}
-                              className="h-14 w-14 shrink-0 rounded-xl border border-[var(--border)] object-cover"
+                              className="h-12 w-12 shrink-0 rounded-xl border border-[var(--border)] object-cover"
                             />
                           )}
                           <div className="min-w-0">
@@ -355,7 +340,7 @@ export default function AnalyzePage() {
                         </button>
                       </div>
                     )}
-                  </motion.div>
+                  </div >
 
                   <div className="flex justify-end">
                     <Button
@@ -372,8 +357,8 @@ export default function AnalyzePage() {
               {step === 2 && (
                 <div className="space-y-6">
                   <div>
-                    <h2 className="text-lg font-extrabold text-[var(--text)] sm:text-xl">
-                      2. Choose language &amp; optional patient details
+                    <h2 className="text-lg font-bold text-[var(--text)] sm:text-xl">
+                      2. Choose language &amp; optional details
                     </h2>
                     <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">
                       Helps tailor plain-language explanations and adult reference context.
@@ -425,7 +410,7 @@ export default function AnalyzePage() {
                         id="wizard-gender"
                         value={gender}
                         onChange={(e) => setGender(e.target.value)}
-                        className="w-full rounded-xl border border-[var(--border)] bg-slate-50/70 px-3 py-2.5 text-sm text-[var(--text)] focus:border-indigo-500 focus:outline-none dark:bg-[#12122d]"
+                        className="w-full rounded-xl border border-[var(--border)] bg-slate-50/70 px-3 py-2.5 text-sm text-[var(--text)] focus:border-indigo-500 focus:outline-none dark:bg-[#12151d]"
                       >
                         <option value="">Select</option>
                         <option value="Female">Female</option>
@@ -451,7 +436,7 @@ export default function AnalyzePage() {
               {step === 3 && (
                 <div className="space-y-6">
                   <div>
-                    <h2 className="text-lg font-extrabold text-[var(--text)] sm:text-xl">
+                    <h2 className="text-lg font-bold text-[var(--text)] sm:text-xl">
                       3. Review &amp; explain
                     </h2>
                     <p className="mt-1 text-xs text-[var(--muted)] sm:text-sm">

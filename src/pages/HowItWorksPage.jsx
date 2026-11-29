@@ -1,98 +1,93 @@
 import { Link } from 'react-router-dom';
 import { Cpu, Lock, ShieldAlert, Sparkles, Stethoscope, UploadCloud } from 'lucide-react';
-import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import SectionHeading from '../components/ui/SectionHeading';
 
 const WALKTHROUGH = [
   {
-    step: '01',
     icon: UploadCloud,
-    title: 'Upload & browser-side optimization',
-    desc: 'Your photo is downscaled in the browser (max 1600px JPEG under 1 MB) or PDF is read securely so uploads stay fast even on mobile networks.',
+    title: '01 · Upload & optimize in browser',
+    desc: 'Photos are resized client-side under 1 MB (or PDFs read directly) so uploads stay fast on mobile.',
   },
   {
-    step: '02',
     icon: Cpu,
-    title: 'Fast core extraction',
-    desc: 'ReportSaathi extracts every printed test value and reference range cleanly, color-coding Normal, Low, High, and Critical readings immediately.',
+    title: '02 · Fast core extraction',
+    desc: 'Reads every printed lab marker and reference range and highlights Normal, Low, High, or Critical values.',
   },
   {
-    step: '03',
     icon: Sparkles,
-    title: 'Personalized insights & Indian diet guide',
-    desc: 'In the background, it maps affected body systems, builds a vegetarian-friendly Indian meal plan, and highlights follow-up timelines.',
+    title: '03 · Personalized health & diet context',
+    desc: 'Maps body systems, Indian meal suggestions, and follow-up test reminders in plain language.',
   },
   {
-    step: '04',
     icon: Stethoscope,
-    title: 'Prepare for your doctor visit',
-    desc: 'Save 5 tailored questions, export a clean PDF, read aloud in Hindi or regional languages, or ask follow-up questions in chat.',
+    title: '04 · Doctor visit preparation',
+    desc: 'Prepare 5 focused questions, ask Saathi follow-up questions, or export a clean summary.',
   },
 ];
 
 export default function HowItWorksPage() {
   return (
-    <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-12">
-      <SectionHeading
-        eyebrow="4-Step Walkthrough"
-        title="How ReportSaathi works"
-        subtitle="Built for speed, clarity, and patient privacy."
-      />
+    <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:py-24">
+      <div className="border-b border-[var(--border)] pb-8">
+        <p className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+          Process
+        </p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text)] sm:text-4xl">
+          How ReportSaathi works
+        </h1>
+        <p className="mt-2 max-w-xl text-sm leading-relaxed text-[var(--muted)] sm:text-base">
+          Designed for speed, plain-language clarity, and patient privacy.
+        </p>
+      </div>
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {WALKTHROUGH.map(({ step, icon: Icon, title, desc }) => (
-          <Card key={step}>
-            <div className="flex items-center justify-between">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <span className="brand-gradient rounded-full px-3 py-1 text-xs font-extrabold text-white">
-                Step {step}
-              </span>
+      <div className="mt-10 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+        {WALKTHROUGH.map(({ icon: Icon, title, desc }) => (
+          <div key={title} className="flex items-start gap-3.5">
+            <Icon
+              className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-cyan-400"
+              aria-hidden="true"
+            />
+            <div>
+              <h2 className="text-base font-bold text-[var(--text)]">{title}</h2>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">{desc}</p>
             </div>
-            <h3 className="mt-4 text-base font-bold text-[var(--text)]">{title}</h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">{desc}</p>
-          </Card>
+          </div>
         ))}
       </div>
 
-      {/* Privacy & Safety Section */}
-      <Card className="rounded-3xl" padding="p-6 sm:p-8">
-        <div className="grid gap-6 md:grid-cols-2">
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-              <Lock className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-base font-bold text-[var(--text)]">Zero-Storage Privacy</h3>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-                Files are never written to disk, never saved in a database, and never stored in
-                localStorage. Session history stays strictly in memory until you close your tab.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-status-attention-bg text-status-attention">
-              <ShieldAlert className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <h3 className="text-base font-bold text-[var(--text)]">Medical Safety Guardrails</h3>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-                ReportSaathi never diagnoses diseases or prescribes medications or dosages. Critical
-                values trigger urgent guidance and quick emergency dial links (108 / 112).
-              </p>
-            </div>
+      <div className="mt-14 grid gap-x-12 gap-y-8 border-t border-[var(--border)] pt-10 sm:grid-cols-2">
+        <div className="flex items-start gap-3.5">
+          <Lock
+            className="mt-0.5 h-5 w-5 shrink-0 text-indigo-600 dark:text-cyan-400"
+            aria-hidden="true"
+          />
+          <div>
+            <h2 className="text-base font-bold text-[var(--text)]">Zero-storage privacy</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+              Reports stay in memory only — never written to disk, never saved to a database or localStorage.
+            </p>
           </div>
         </div>
 
-        <div className="mt-6 flex justify-end">
-          <Link to="/analyze">
-            <Button>Try it with your report</Button>
-          </Link>
+        <div className="flex items-start gap-3.5">
+          <ShieldAlert
+            className="mt-0.5 h-5 w-5 shrink-0 text-status-attention"
+            aria-hidden="true"
+          />
+          <div>
+            <h2 className="text-base font-bold text-[var(--text)]">Medical safety guardrails</h2>
+            <p className="mt-1 text-sm leading-relaxed text-[var(--muted)]">
+              Educational explanations only — never diagnoses or prescriptions, with 108 / 112 alerts for critical readings.
+            </p>
+          </div>
         </div>
-      </Card>
+      </div>
+
+      <div className="mt-10">
+        <Link to="/analyze">
+          <Button size="lg">Analyze your report</Button>
+        </Link>
+      </div>
     </div>
   );
 }

@@ -80,7 +80,7 @@ export default function ScanLoader({ file, stage = 'uploading' }) {
               initial={{ y: -96, opacity: 0.7 }}
               animate={{ y: [-96, 96, -96], opacity: [0.75, 1, 0.75] }}
               transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-              className="brand-gradient pointer-events-none absolute inset-x-3 top-1/2 z-10 h-1 rounded-full shadow-glow-indigo"
+              className="brand-gradient pointer-events-none absolute inset-x-3 top-1/2 z-10 h-1 rounded-full"
             />
           )}
         </div>

@@ -69,19 +69,14 @@ export default function Navbar() {
   }, [drawerOpen]);
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/85 backdrop-blur-md transition-colors duration-300 dark:bg-[#0a0a1f]/85">
+    <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/85 backdrop-blur-md transition-colors duration-300 dark:bg-[#0b0d12]/85">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         {/* Left: Logo */}
         <Link to="/" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
-          <motion.span
-            initial={prefersReducedMotion ? false : { y: -18, scale: 0.85, opacity: 0 }}
-            animate={{ y: 0, scale: 1, opacity: 1 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-            className="brand-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-soft"
-          >
+          <span className="brand-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white">
             <Activity className="h-5 w-5" aria-hidden="true" />
-          </motion.span>
-          <span className="text-lg font-extrabold tracking-tight text-[var(--text)] sm:text-xl">
+          </span>
+          <span className="text-lg font-bold tracking-tight text-[var(--text)] sm:text-xl">
             Report<span className="text-indigo-600 dark:text-cyan-400">Saathi</span>
           </span>
         </Link>
@@ -128,7 +123,7 @@ export default function Navbar() {
               aria-label="Select language"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-8 pr-2.5 text-xs font-semibold text-[var(--text)] focus:border-indigo-500 focus:outline-none dark:bg-[#12122d]"
+              className="h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-8 pr-2.5 text-xs font-medium text-[var(--text)] focus:border-indigo-500 focus:outline-none dark:bg-[#12151d]"
             >
               {LANGUAGES.map((lang) => (
                 <option key={lang} value={lang}>
@@ -203,7 +198,7 @@ export default function Navbar() {
 
           <Link
             to="/analyze"
-            className="brand-gradient hidden min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-soft transition-all hover:brightness-110 sm:inline-flex sm:text-sm"
+            className="brand-gradient hidden min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-bold text-white transition-all hover:brightness-105 sm:inline-flex sm:text-sm"
           >
             Analyze report
           </Link>
@@ -228,7 +223,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2 }}
-            className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 shadow-soft dark:bg-[#0e0e29] lg:hidden"
+            className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-4 shadow-soft dark:bg-[#0b0d12] lg:hidden"
           >
             <nav aria-label="Mobile menu" className="grid grid-cols-2 gap-2">
               {DRAWER_LINKS.map((link) => (
@@ -254,7 +249,7 @@ export default function Navbar() {
                 aria-label="Select language"
                 value={language}
                 onChange={(e) => setLanguage(e.target.value)}
-                className="h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text)] dark:bg-[#12122d]"
+                className="h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--text)] dark:bg-[#12151d]"
               >
                 {LANGUAGES.map((lang) => (
                   <option key={lang} value={lang}>

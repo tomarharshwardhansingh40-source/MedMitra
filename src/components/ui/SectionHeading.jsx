@@ -6,7 +6,7 @@ export default function SectionHeading({ eyebrow, title, subtitle, className = '
           {eyebrow}
         </span>
       )}
-      <h2 className="mt-2 text-lg font-extrabold tracking-tight text-[var(--text)] sm:text-2xl">
+      <h2 className="mt-2 text-lg font-bold tracking-tight text-[var(--text)] sm:text-2xl">
         {title}
       </h2>
       {subtitle && (

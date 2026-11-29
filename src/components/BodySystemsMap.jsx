@@ -137,22 +137,10 @@ const BodySystemsMap = memo(function BodySystemsMap({
                     }
                   }}
                 >
-                  <motion.circle
-                    r={isActive || isHovered ? 15 : 12}
+                  <circle
+                    r={isActive || isHovered ? 14 : 11}
                     fill={colors.ring}
-                    animate={
-                      prefersReducedMotion
-                        ? undefined
-                        : {
-                            scale: isHovered || isActive ? [1, 1.35, 1] : [1, 1.18, 1],
-                            opacity: [0.5, 0.9, 0.5],
-                          }
-                    }
-                    transition={{
-                      duration: isHovered ? 1.1 : 2.4,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    }}
+                    opacity={isActive || isHovered ? 0.85 : 0.55}
                   />
                   <circle
                     r={isActive ? 8 : 6.5}

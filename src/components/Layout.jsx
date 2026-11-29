@@ -5,7 +5,6 @@ import Lenis from 'lenis';
 import AuroraBackground from './AuroraBackground';
 import ScrollProgressBar from './ScrollProgressBar';
 import RouteProgressBar from './RouteProgressBar';
-import CursorSpotlight from './CursorSpotlight';
 import WelcomeOverlay from './WelcomeOverlay';
 import Navbar from './Navbar';
 import Breadcrumbs from './Breadcrumbs';
@@ -96,7 +95,6 @@ export default function Layout() {
         <AuroraBackground />
         <ScrollProgressBar />
         <RouteProgressBar />
-        <CursorSpotlight />
 
         <WelcomeOverlay
           open={welcomeOpen}
@@ -111,10 +109,10 @@ export default function Layout() {
           <AnimatePresence mode="wait">
             <motion.div
               key={pathname}
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
-              transition={{ duration: 0.25, ease: 'easeOut' }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -10 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
             >
               {outlet}
             </motion.div>

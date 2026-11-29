@@ -91,13 +91,12 @@ export default function ScanLoader({ file, stage = 'uploading' }) {
             return (
               <li
                 key={step.key}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
-                  isDone
-                    ? 'border-green-200 bg-status-normal-bg text-status-normal dark:border-green-800/60 dark:text-green-300'
-                    : isCurrent
-                      ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-cyan-400/50 dark:bg-indigo-500/20 dark:text-cyan-300'
-                      : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
-                }`}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${isDone
+                  ? 'border-green-200 bg-status-normal-bg text-status-normal dark:border-green-800/60 dark:text-green-300'
+                  : isCurrent
+                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-cyan-400/50 dark:bg-indigo-500/20 dark:text-cyan-300'
+                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
+                  }`}
               >
                 {isDone ? (
                   <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

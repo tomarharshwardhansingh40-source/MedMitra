@@ -1,0 +1,187 @@
+export const LEARN_CATEGORIES = [
+  'All',
+  'Blood',
+  'Heart',
+  'Diabetes',
+  'Thyroid',
+  'Liver & Kidney',
+  'Vitamins',
+];
+
+export const GLOSSARY_TERMS = [
+  {
+    term: 'Hemoglobin (Hb)',
+    category: 'Blood',
+    normalHint: '12.0 – 17.5 g/dL',
+    meaning: 'The iron-rich protein inside red blood cells that carries oxygen from your lungs to the rest of your body.',
+    whatItChecks: 'Helps spot anemia or low iron levels when you feel tired or short of breath.',
+  },
+  {
+    term: 'Total WBC Count',
+    category: 'Blood',
+    normalHint: '4,000 – 11,000 /µL',
+    meaning: 'White blood cells are your immune system defenders that respond to infections and inflammation.',
+    whatItChecks: 'Shows whether your body may be fighting an infection or experiencing immune stress.',
+  },
+  {
+    term: 'Platelet Count',
+    category: 'Blood',
+    normalHint: '150,000 – 450,000 /µL',
+    meaning: 'Tiny cell fragments that clump together to form clots and stop bleeding after a cut.',
+    whatItChecks: 'Monitored during fevers (like dengue) and routine blood health checkups.',
+  },
+  {
+    term: 'Total Cholesterol',
+    category: 'Heart',
+    normalHint: '< 200 mg/dL',
+    meaning: 'The combined amount of HDL, LDL, and other blood fats circulating in your bloodstream.',
+    whatItChecks: 'Gives a broad snapshot of long-term heart and blood vessel wellness.',
+  },
+  {
+    term: 'LDL Cholesterol',
+    category: 'Heart',
+    normalHint: '< 100 mg/dL',
+    meaning: 'Often called "bad" cholesterol because excess LDL can gradually build up inside artery walls.',
+    whatItChecks: 'Key marker doctors track for preventive heart health.',
+  },
+  {
+    term: 'HDL Cholesterol',
+    category: 'Heart',
+    normalHint: '> 40 mg/dL',
+    meaning: 'Often called "good" cholesterol because it acts like a scavenger, clearing extra cholesterol from blood.',
+    whatItChecks: 'Higher levels are linked with better heart protection.',
+  },
+  {
+    term: 'Triglycerides',
+    category: 'Heart',
+    normalHint: '< 150 mg/dL',
+    meaning: 'A type of blood fat stored from unused calories, especially refined carbohydrates, sweets, and alcohol.',
+    whatItChecks: 'High levels can stress both the heart and pancreas over time.',
+  },
+  {
+    term: 'Fasting Blood Glucose',
+    category: 'Diabetes',
+    normalHint: '70 – 99 mg/dL',
+    meaning: 'Blood sugar measured after not eating or drinking calories for 8 to 12 hours.',
+    whatItChecks: 'Screens for normal sugar control, prediabetes, or diabetes.',
+  },
+  {
+    term: 'HbA1c',
+    category: 'Diabetes',
+    normalHint: '< 5.7%',
+    meaning: 'Shows your average blood sugar level over the past 2 to 3 months by measuring sugar attached to hemoglobin.',
+    whatItChecks: 'Gives a steady 3-month trend that is not affected by one single meal.',
+  },
+  {
+    term: 'Postprandial Blood Sugar (PPBS)',
+    category: 'Diabetes',
+    normalHint: '< 140 mg/dL',
+    meaning: 'Blood glucose checked exactly 2 hours after starting a meal.',
+    whatItChecks: 'Shows how smoothly your body handles sugar spikes after eating.',
+  },
+  {
+    term: 'TSH (Thyroid Stimulating Hormone)',
+    category: 'Thyroid',
+    normalHint: '0.4 – 4.5 mIU/L',
+    meaning: 'A signal hormone from the brain’s pituitary gland that tells the thyroid how fast to work.',
+    whatItChecks: 'Primary screening test for an underactive (hypothyroid) or overactive (hyperthyroid) thyroid.',
+  },
+  {
+    term: 'Free T3 & Free T4',
+    category: 'Thyroid',
+    normalHint: 'T4: 0.8 – 1.8 ng/dL',
+    meaning: 'The active hormones released by your thyroid gland that control metabolism, temperature, and energy.',
+    whatItChecks: 'Measured alongside TSH to get the full picture of thyroid balance.',
+  },
+  {
+    term: 'Serum Creatinine',
+    category: 'Liver & Kidney',
+    normalHint: '0.6 – 1.3 mg/dL',
+    meaning: 'A normal muscle waste product filtered out of the blood by healthy kidneys.',
+    whatItChecks: 'Helps evaluate how effectively your kidneys are filtering waste.',
+  },
+  {
+    term: 'eGFR',
+    category: 'Liver & Kidney',
+    normalHint: '> 90 mL/min',
+    meaning: 'Estimated Glomerular Filtration Rate — a calculated score of kidney filtering speed based on creatinine and age.',
+    whatItChecks: 'Tracks overall kidney filtering health.',
+  },
+  {
+    term: 'Uric Acid',
+    category: 'Liver & Kidney',
+    normalHint: '3.5 – 7.2 mg/dL',
+    meaning: 'A natural waste chemical formed when the body breaks down purines found in certain foods and cells.',
+    whatItChecks: 'Elevated levels can sometimes contribute to joint discomfort (gout) or kidney stones.',
+  },
+  {
+    term: 'ALT (SGPT)',
+    category: 'Liver & Kidney',
+    normalHint: '7 – 56 U/L',
+    meaning: 'An enzyme found mainly inside liver cells that enters the blood when liver cells are stressed.',
+    whatItChecks: 'Commonly used to check for fatty liver or medication-related liver strain.',
+  },
+  {
+    term: 'AST (SGOT)',
+    category: 'Liver & Kidney',
+    normalHint: '10 – 40 U/L',
+    meaning: 'An enzyme present in the liver, heart, and muscles.',
+    whatItChecks: 'Reviewed alongside ALT to assess liver health.',
+  },
+  {
+    term: 'Total Bilirubin',
+    category: 'Liver & Kidney',
+    normalHint: '0.2 – 1.2 mg/dL',
+    meaning: 'A yellowish pigment made when old red blood cells break down and processed by the liver.',
+    whatItChecks: 'Very high levels are associated with jaundice or bile flow issues.',
+  },
+  {
+    term: 'Vitamin D (25-OH)',
+    category: 'Vitamins',
+    normalHint: '30 – 100 ng/mL',
+    meaning: 'A sunshine-driven vitamin essential for strong bones, calcium absorption, and muscle comfort.',
+    whatItChecks: 'Very commonly low in people with indoor routines.',
+  },
+  {
+    term: 'Vitamin B12 & Ferritin',
+    category: 'Vitamins',
+    normalHint: 'B12: 200 – 900 pg/mL',
+    meaning: 'Vitamin B12 supports nerves and red blood cells, while ferritin reflects your body’s stored iron reserves.',
+    whatItChecks: 'Often checked together when hemoglobin is low or fatigue is present.',
+  },
+];
+
+export const FAQ_ITEMS = [
+  {
+    q: 'Is ReportSaathi a medical diagnosis?',
+    a: 'No. ReportSaathi only provides educational, plain-language explanations of your lab numbers and suggested questions for your doctor. Always consult a qualified doctor before making health decisions.',
+  },
+  {
+    q: 'Is my medical report stored anywhere?',
+    a: 'Never. Uploaded images and PDFs are processed in memory and discarded immediately after generating your explanation. Session history stays strictly in React memory and clears when you close the tab.',
+  },
+  {
+    q: 'Which languages are supported?',
+    a: 'You can explain reports and ask follow-up questions in English, Hindi, Hinglish, Marathi, Tamil, Bengali, and Gujarati.',
+  },
+  {
+    q: 'What file types and sizes can I upload?',
+    a: 'JPG, PNG, WEBP photos (automatically resized under 1 MB in your browser) and PDF reports up to 4 MB (under 3 MB recommended for fastest results).',
+  },
+  {
+    q: 'How accurate are the explanations?',
+    a: 'Our AI extracts printed values and compares them with the printed reference ranges on your lab sheet. Always verify numbers against your original lab report and review them with your doctor.',
+  },
+  {
+    q: 'What does the Health Score mean?',
+    a: 'It is a rough educational wellness indicator (0–100) based on how many tests fall within normal ranges and how far any values deviate. It is not a medical score or diagnosis.',
+  },
+  {
+    q: 'Can I compare two reports over time?',
+    a: 'Yes! On the Report or History page, click "Compare with an older report" to upload an earlier report (or pick one from your current session) and see arrow indicators for improved or worsened values.',
+  },
+  {
+    q: 'What should I do if a value is flagged Critical or Urgent?',
+    a: 'If your report shows an urgent or critical flag, contact a qualified physician promptly. For severe symptoms or emergencies in India, use the quick Call 108 (ambulance) or Call 112 buttons.',
+  },
+];

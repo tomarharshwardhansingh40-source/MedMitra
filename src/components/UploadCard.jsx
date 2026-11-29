@@ -188,13 +188,12 @@ export default function UploadCard({
               ? { duration: 1.1, repeat: Infinity, ease: 'easeInOut' }
               : { duration: 0.2 }
           }
-          className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition-colors duration-300 sm:p-8 ${
-            isDragging
-              ? 'border-indigo-500 bg-indigo-50/80 ring-4 ring-indigo-200/70 dark:bg-indigo-500/15 dark:ring-indigo-500/30'
-              : selectedFile
-                ? 'border-indigo-300 bg-indigo-50/35 dark:border-indigo-500/40 dark:bg-indigo-500/10'
-                : 'border-[var(--border)] bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50/30 dark:bg-white/[0.03] dark:hover:border-cyan-400/50 dark:hover:bg-white/[0.06]'
-          }`}
+          className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition-colors duration-300 sm:p-8 ${isDragging
+            ? 'border-indigo-500 bg-indigo-50/80 ring-4 ring-indigo-200/70 dark:bg-indigo-500/15 dark:ring-indigo-500/30'
+            : selectedFile
+              ? 'border-indigo-300 bg-indigo-50/35 dark:border-indigo-500/40 dark:bg-indigo-500/10'
+              : 'border-[var(--border)] bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50/30 dark:bg-white/[0.03] dark:hover:border-cyan-400/50 dark:hover:bg-white/[0.06]'
+            }`}
         >
           <input
             ref={fileInputRef}

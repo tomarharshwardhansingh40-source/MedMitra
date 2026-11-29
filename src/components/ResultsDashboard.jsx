@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertCircle, HeartPulse, RotateCcw, Sparkles } from 'lucide-react';
 import EmptyIllustration from './ui/EmptyIllustration';
+import AnimatedNumber from './ui/AnimatedNumber';
 import Badge from './ui/Badge';
 import Button from './ui/Button';
 import Card from './ui/Card';
@@ -163,13 +164,31 @@ export default function ResultsDashboard({
         </div>
       </motion.div>
 
-      {/* 1. StatusBanner (+ Emergency Card if urgent) */}
-      <motion.div variants={sectionItem}>
-        <StatusBanner
-          overallStatus={data.overallStatus}
-          reportType={data.reportType}
-          urgentFlag={data.urgentFlag}
-        />
+      {/* 1. StatusBanner (+ Emergency Card if urgent) + Health Score */}
+      <motion.div variants={sectionItem} className="grid gap-4 lg:grid-cols-12">
+        <div className={typeof computedHealthScore === 'number' ? 'lg:col-span-9' : 'lg:col-span-12'}>
+          <StatusBanner
+            overallStatus={data.overallStatus}
+            reportType={data.reportType}
+            urgentFlag={data.urgentFlag}
+          />
+        </div>
+        {typeof computedHealthScore === 'number' && (
+          <Card className="flex flex-col items-center justify-center text-center lg:col-span-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
+              <HeartPulse className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <p className="mt-2 text-xs font-bold uppercase tracking-wide text-[var(--muted)]">
+              Health Score
+            </p>
+            <p className="mt-1 text-3xl font-extrabold text-[var(--text)]">
+              <AnimatedNumber value={computedHealthScore} suffix="/100" />
+            </p>
+            <p className="mt-1 text-[11px] text-[var(--muted)]">
+              Wellness indicator · Not a diagnosis
+            </p>
+          </Card>
+        )}
       </motion.div>
 
       {/* 2. Summary Card + Glossary Tooltips + Read Aloud */}

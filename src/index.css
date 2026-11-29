@@ -127,12 +127,10 @@
     inset: -1px;
     border-radius: inherit;
     padding: 1px;
-    background: linear-gradient(
-      135deg,
-      rgba(79, 70, 229, 0.32),
-      rgba(124, 58, 237, 0.24),
-      rgba(6, 182, 212, 0.34)
-    );
+    background: linear-gradient(135deg,
+        rgba(79, 70, 229, 0.32),
+        rgba(124, 58, 237, 0.24),
+        rgba(6, 182, 212, 0.34));
     -webkit-mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
@@ -170,22 +168,18 @@
     position: absolute;
     inset: 0;
     transform: translateX(-100%);
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(255, 255, 255, 0.42) 50%,
-      transparent 100%
-    );
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.42) 50%,
+        transparent 100%);
     animation: shimmer-slide 1.5s infinite;
   }
 
   .dark .skeleton-shimmer::after {
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      rgba(230, 232, 255, 0.12) 50%,
-      transparent 100%
-    );
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(230, 232, 255, 0.12) 50%,
+        transparent 100%);
   }
 }
 
@@ -202,6 +196,7 @@
 }
 
 @media print {
+
   body,
   .app-shell {
     background: #ffffff !important;

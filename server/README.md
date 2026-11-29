@@ -16,7 +16,7 @@ The server listens on `http://localhost:8000` by default.
 ## Environment Variables
 
 - `GEMINI_API_KEY` — Google Gemini API key (required for `/api/analyze`, `/api/chat`, and `/api/compare`)
-- `GEMINI_MODEL` — Gemini model name (defaults to `gemini-3.8-flash`)
+- `GEMINI_MODEL` — Gemini model name (defaults to `gemini-3-flash-preview`)
 - `MONGODB_URI` — MongoDB connection string for anonymous `UsageLog` entries (optional; skipped if omitted)
 - `CLIENT_URL` — Frontend origin(s), comma-separated, e.g. `https://your-app.vercel.app` (`http://localhost:5173` is always allowed)
 - `PORT` — Local dev port (defaults to `8000`)

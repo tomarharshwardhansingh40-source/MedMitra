@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { MessageCircle, Mic, MicOff, Send, X } from 'lucide-react';
 import { askReportQuestion } from '../lib/api';
+import { useReport } from '../context/ReportContext';
 
 const VOICE_LANG_MAP = {
   Hindi: 'hi-IN',
@@ -16,7 +17,9 @@ const VOICE_LANG_MAP = {
 
 export default function ChatPanel({ reportSummary, language = 'English' }) {
   const prefersReducedMotion = useReducedMotion();
-  const [open, setOpen] = useState(false);
+  const { chatOpen, setChatOpen, pendingQuestion, clearPendingQuestion } = useReport();
+  const open = chatOpen;
+  const setOpen = setChatOpen;
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [listening, setListening] = useState(false);
@@ -28,6 +31,13 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
       text: 'Have a follow-up question about your report? Ask me in simple words.',
     },
   ]);
+
+  useEffect(() => {
+    if (pendingQuestion) {
+      setInput(pendingQuestion);
+      clearPendingQuestion();
+    }
+  }, [pendingQuestion, clearPendingQuestion]);
 
   useEffect(() => {
     const onKeyDown = (e) => {

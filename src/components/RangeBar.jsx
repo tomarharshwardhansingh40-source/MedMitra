@@ -1,87 +1,126 @@
+import { memo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 
-function parseNumeric(raw) {
-  if (typeof raw === 'number') return raw;
-  if (typeof raw !== 'string') return NaN;
+function parseNum(raw) {
+  if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
+  if (typeof raw !== 'string') return null;
   const cleaned = raw.replace(/,/g, '').match(/-?\d+(\.\d+)?/);
-  return cleaned ? parseFloat(cleaned[0]) : NaN;
+  if (!cleaned) return null;
+  const num = parseFloat(cleaned[0]);
+  return Number.isFinite(num) ? num : null;
 }
 
-function computeMarkerPosition(value, referenceRange, status) {
-  const numVal = parseNumeric(value);
-  if (Number.isNaN(numVal) || !referenceRange) {
-    if (status === 'Low') return 15;
-    if (status === 'High') return 85;
-    if (status === 'Critical') return 94;
-    return 50;
+function resolveRange({ value, valueNum, referenceRange, refLow, refHigh }) {
+  const numVal = typeof valueNum === 'number' && Number.isFinite(valueNum)
+    ? valueNum
+    : parseNum(value);
+
+  if (numVal === null) return null;
+
+  let low = typeof refLow === 'number' && Number.isFinite(refLow) ? refLow : null;
+  let high = typeof refHigh === 'number' && Number.isFinite(refHigh) ? refHigh : null;
+
+  if (low === null && high === null && referenceRange) {
+    const str = String(referenceRange).replace(/,/g, '').trim();
+
+    const between = str.match(/(-?\d+(?:\.\d+)?)\s*(?:-|–|—|\bto\b)\s*(-?\d+(?:\.\d+)?)/i);
+    if (between) {
+      low = parseFloat(between[1]);
+      high = parseFloat(between[2]);
+    } else {
+      const lt = str.match(/^<\s*=?\s*(-?\d+(?:\.\d+)?)/);
+      const gt = str.match(/^>\s*=?\s*(-?\d+(?:\.\d+)?)/);
+      if (lt) {
+        high = parseFloat(lt[1]);
+      } else if (gt) {
+        low = parseFloat(gt[1]);
+      }
+    }
   }
 
-  const rangeStr = String(referenceRange).replace(/,/g, '');
-  const betweenMatch = rangeStr.match(/(-?\d+(?:\.\d+)?)\s*[-–to]+\s*(-?\d+(?:\.\d+)?)/i);
-  if (betweenMatch) {
-    const min = parseFloat(betweenMatch[1]);
-    const max = parseFloat(betweenMatch[2]);
-    const span = max - min || 1;
-    const pct = 25 + ((numVal - min) / span) * 50;
-    return Math.max(5, Math.min(95, pct));
+  if (low === null && high === null) return null;
+
+  let pct;
+  if (low !== null && high !== null) {
+    const span = high - low || 1;
+    if (numVal < low) {
+      pct = 25 - ((low - numVal) / span) * 25;
+    } else if (numVal > high) {
+      pct = 75 + ((numVal - high) / span) * 25;
+    } else {
+      pct = 25 + ((numVal - low) / span) * 50;
+    }
+  } else if (low === null && high !== null) {
+    const denom = Math.max(Math.abs(high), 1);
+    if (numVal <= high) {
+      pct = (numVal / denom) * 75;
+    } else {
+      pct = 75 + ((numVal - high) / denom) * 25;
+    }
+  } else {
+    const denom = Math.max(Math.abs(low), 1);
+    if (numVal >= low) {
+      pct = 25 + ((numVal - low) / denom) * 50;
+    } else {
+      pct = (numVal / denom) * 25;
+    }
   }
 
-  const ltMatch = rangeStr.match(/<\s*=?\s*(-?\d+(?:\.\d+)?)/);
-  if (ltMatch) {
-    const upper = parseFloat(ltMatch[1]) || 1;
-    const pct = 10 + (numVal / upper) * 60;
-    return Math.max(6, Math.min(95, pct));
-  }
-
-  const gtMatch = rangeStr.match(/>\s*=?\s*(-?\d+(?:\.\d+)?)/);
-  if (gtMatch) {
-    const lower = parseFloat(gtMatch[1]) || 1;
-    const pct = 35 + ((numVal - lower) / Math.max(lower, 1)) * 45;
-    return Math.max(6, Math.min(95, pct));
-  }
-
-  return status === 'Normal' ? 50 : status === 'Low' ? 15 : 85;
+  return Math.max(2, Math.min(98, pct));
 }
 
 const MARKER_COLORS = {
-  Normal: 'bg-status-normal ring-green-200 dark:ring-green-900',
-  Low: 'bg-status-attention ring-amber-200 dark:ring-amber-900',
-  High: 'bg-status-attention ring-amber-200 dark:ring-amber-900',
-  Critical: 'bg-status-critical ring-red-200 dark:ring-red-900',
+  Normal: 'bg-status-normal',
+  Low: 'bg-status-attention',
+  High: 'bg-status-attention',
+  Critical: 'bg-status-critical',
 };
 
-export default function RangeBar({ value, referenceRange, status }) {
+const RangeBar = memo(function RangeBar({
+  value,
+  valueNum,
+  referenceRange,
+  refLow,
+  refHigh,
+  status,
+  className = '',
+}) {
   const prefersReducedMotion = useReducedMotion();
-  const targetPct = computeMarkerPosition(value, referenceRange, status);
+  const targetPct = resolveRange({ value, valueNum, referenceRange, refLow, refHigh });
+
+  if (targetPct === null) {
+    return null;
+  }
+
   const markerColor = MARKER_COLORS[status] || MARKER_COLORS.Normal;
 
   return (
-    <div className="mt-3">
-      <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[var(--muted)]">
-        <span>Ref: {referenceRange || 'Standard'}</span>
-        <span>{status}</span>
+    <div
+      className={`relative h-1 w-[140px] shrink-0 overflow-visible rounded-full bg-slate-200/70 dark:bg-white/10 ${className}`}
+      aria-hidden="true"
+    >
+      {/* Zones: 0-25% low (amber tint), 25-75% normal (green tint), 75-100% high (amber tint) */}
+      <div className="flex h-full w-full overflow-hidden rounded-full">
+        <div className="h-full w-1/4 bg-amber-500/20" />
+        <div className="h-full w-1/2 bg-green-500/25" />
+        <div className="h-full w-1/4 bg-amber-500/20" />
       </div>
 
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
-        <div className="flex h-full w-full opacity-55">
-          <div className="h-full w-1/4 bg-amber-300/80 dark:bg-amber-600/50" />
-          <div className="h-full w-1/2 bg-green-300/90 dark:bg-green-600/50" />
-          <div className="h-full w-1/4 bg-amber-300/80 dark:bg-amber-600/50" />
-        </div>
-
-        <motion.div
-          initial={prefersReducedMotion ? { x: '0%' } : { x: '-100%' }}
-          whileInView={{ x: '0%' }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ type: 'spring', stiffness: 160, damping: 20 }}
-          style={{ width: `${targetPct}%` }}
-          className="pointer-events-none absolute inset-y-0 left-0 flex items-center justify-end"
-        >
-          <span
-            className={`h-3.5 w-3.5 translate-x-1/2 rounded-full border-2 border-white shadow-sm ring-2 dark:border-[#0a0a1f] ${markerColor}`}
-          />
-        </motion.div>
-      </div>
+      {/* Marker animated once on view using pure transform */}
+      <motion.div
+        initial={prefersReducedMotion ? { x: '0%' } : { x: '-100%' }}
+        whileInView={{ x: '0%' }}
+        viewport={{ once: true, amount: 0.4 }}
+        transition={{ type: 'spring', stiffness: 180, damping: 22 }}
+        style={{ width: `${targetPct}%` }}
+        className="pointer-events-none absolute inset-y-0 left-0 flex items-center justify-end"
+      >
+        <span
+          className={`h-2.5 w-2.5 translate-x-1/2 rounded-full ring-2 ring-[var(--surface)] ${markerColor}`}
+        />
+      </motion.div>
     </div>
   );
-}
+});
+
+export default RangeBar;

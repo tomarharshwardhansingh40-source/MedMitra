@@ -18,6 +18,8 @@ export function ReportProvider({ children }) {
   const [isMock, setIsMock] = useState(false);
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [pendingQuestion, setPendingQuestion] = useState(null);
   const [darkMode, setDarkMode] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -207,6 +209,17 @@ export function ReportProvider({ children }) {
     setIsMock(false);
   }, []);
 
+  const askAboutParameter = useCallback((param) => {
+    if (!param?.name) return;
+    const valPart = param.value ? ` (${param.value} ${param.unit || ''})`.trimEnd() : '';
+    setPendingQuestion(`Explain my ${param.name}${valPart} result and what I should ask my doctor.`);
+    setChatOpen(true);
+  }, []);
+
+  const clearPendingQuestion = useCallback(() => {
+    setPendingQuestion(null);
+  }, []);
+
   const previousAnalysis = history.length > 1 ? history[1].data : null;
 
   return (
@@ -225,6 +238,11 @@ export function ReportProvider({ children }) {
         isMock,
         welcomeOpen,
         setWelcomeOpen,
+        chatOpen,
+        setChatOpen,
+        pendingQuestion,
+        askAboutParameter,
+        clearPendingQuestion,
         darkMode,
         toggleDarkMode,
         largeText,

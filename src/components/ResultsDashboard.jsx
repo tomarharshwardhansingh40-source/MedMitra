@@ -1,11 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertCircle, ChevronDown, RotateCcw, Search } from 'lucide-react';
 import EmptyIllustration from './ui/EmptyIllustration';
-import HealthScoreGauge from './HealthScoreGauge';
-import Badge from './ui/Badge';
+import AnimatedNumber from './ui/AnimatedNumber';
 import Button from './ui/Button';
-import Card from './ui/Card';
 import Chip from './ui/Chip';
 import Skeleton from './ui/Skeleton';
 import Tabs from './ui/Tabs';
@@ -21,30 +19,15 @@ import FollowUpTimeline from './FollowUpTimeline';
 import GlossaryText from './GlossaryText';
 import CompareReports from './CompareReports';
 import ShareActions from './ShareActions';
+import { useReport } from '../context/ReportContext';
 
-const FILTER_TABS = ['All', 'Needs Attention', 'Normal'];
+const FILTER_TABS = ['All', 'Needs attention', 'In range'];
 
-const dashboardContainer = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.08,
-    },
-  },
-};
-
-const sectionItem = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: 'spring',
-      stiffness: 260,
-      damping: 24,
-    },
-  },
+const STATUS_PRIORITY = {
+  Critical: 0,
+  High: 1,
+  Low: 2,
+  Normal: 3,
 };
 
 function inferSystem(param) {
@@ -58,6 +41,16 @@ function inferSystem(param) {
   return 'Blood';
 }
 
+function groupByCategory(list) {
+  const groups = new Map();
+  list.forEach((p) => {
+    const cat = p.category || 'Other';
+    if (!groups.has(cat)) groups.set(cat, []);
+    groups.get(cat).push(p);
+  });
+  return Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
+}
+
 export default function ResultsDashboard({
   data,
   previousAnalysis,
@@ -67,12 +60,15 @@ export default function ResultsDashboard({
   onReset,
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const { askAboutParameter } = useReport();
+
   const [filter, setFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showInRange, setShowInRange] = useState(false);
   const [activeSystem, setActiveSystem] = useState(null);
   const [activeCharIndex, setActiveCharIndex] = useState(null);
 
   const parameters = data?.parameters || [];
-  const disableTilt = parameters.length > 8;
 
   const computedHealthScore = useMemo(() => {
     if (typeof data?.healthScore === 'number') return data.healthScore;
@@ -103,22 +99,38 @@ export default function ResultsDashboard({
     };
   }, [allNormal, data, prefersReducedMotion]);
 
-  const filteredParameters = useMemo(() => {
+  const filteredBase = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return parameters.filter((p) => {
-      const matchesStatus =
-        filter === 'Normal'
-          ? p.status === 'Normal'
-          : filter === 'Needs Attention'
-            ? p.status !== 'Normal'
-            : true;
-
+      const matchesQuery = !q || (p.name || '').toLowerCase().includes(q);
       const matchesSystem = activeSystem
         ? inferSystem(p).toLowerCase() === activeSystem.toLowerCase()
         : true;
-
-      return matchesStatus && matchesSystem;
+      return matchesQuery && matchesSystem;
     });
-  }, [parameters, filter, activeSystem]);
+  }, [parameters, searchQuery, activeSystem]);
+
+  const needsAttentionRows = useMemo(() => {
+    const rows = filteredBase
+      .filter((p) => p.status !== 'Normal')
+      .sort(
+        (a, b) =>
+          (STATUS_PRIORITY[a.status] ?? 2) - (STATUS_PRIORITY[b.status] ?? 2)
+      );
+    return groupByCategory(rows);
+  }, [filteredBase]);
+
+  const inRangeRows = useMemo(() => {
+    const rows = filteredBase.filter((p) => p.status === 'Normal');
+    return groupByCategory(rows);
+  }, [filteredBase]);
+
+  const needsAttentionCount = needsAttentionRows.reduce((sum, [, arr]) => sum + arr.length, 0);
+  const inRangeCount = inRangeRows.reduce((sum, [, arr]) => sum + arr.length, 0);
+
+  const showNeedsSection = filter !== 'In range' && needsAttentionCount > 0;
+  const showInRangeSection = filter !== 'Needs attention' && inRangeCount > 0;
+  const inRangeExpanded = filter === 'In range' || showInRange || Boolean(searchQuery.trim());
 
   const highlightedSummary = useMemo(() => {
     const text = data?.patientSummary || '';
@@ -132,22 +144,20 @@ export default function ResultsDashboard({
 
   return (
     <motion.div
-      variants={dashboardContainer}
-      initial="hidden"
-      animate="visible"
-      className="space-y-6"
+      initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="mx-auto max-w-[880px] space-y-8"
     >
-      {/* Top bar */}
-      <motion.div
-        variants={sectionItem}
-        className="flex flex-wrap items-center justify-between gap-3"
-      >
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="brand">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Report Explained
-          </Badge>
-          {isMock && <Badge tone="neutral">Sample / Demo Mode</Badge>}
+      {/* Top Action Row */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[var(--muted)]">
+          <span>{data.reportType || 'Medical Report'}</span>
+          {isMock && (
+            <span className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-[11px]">
+              Sample Demo
+            </span>
+          )}
         </div>
 
         <div className="no-print flex flex-wrap items-center gap-2">
@@ -162,31 +172,37 @@ export default function ResultsDashboard({
             <span>Analyze Another</span>
           </Button>
         </div>
-      </motion.div>
+      </div>
 
-      {/* 1. StatusBanner (+ Emergency Card if urgent) + Health Score Gauge */}
-      <motion.div variants={sectionItem} className="grid gap-4 lg:grid-cols-12">
-        <div className={typeof computedHealthScore === 'number' ? 'lg:col-span-9' : 'lg:col-span-12'}>
-          <StatusBanner
-            overallStatus={data.overallStatus}
-            reportType={data.reportType}
-            urgentFlag={data.urgentFlag}
-          />
-        </div>
+      {/* Emergency / Status Banner */}
+      <StatusBanner
+        overallStatus={data.overallStatus}
+        reportType={data.reportType}
+        urgentFlag={data.urgentFlag}
+      />
+
+      {/* Flat Top Summary & Health Score (no card border, large number, short sentence) */}
+      <section className="grid items-start gap-6 border-b border-[var(--border)] pb-8 sm:grid-cols-12">
         {typeof computedHealthScore === 'number' && (
-          <div className="lg:col-span-3">
-            <HealthScoreGauge score={computedHealthScore} />
+          <div className="sm:col-span-4">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+              Health Score
+            </p>
+            <p className="mt-1 text-5xl font-extrabold tracking-tight text-[var(--text)]">
+              <AnimatedNumber value={computedHealthScore} />
+              <span className="text-lg font-medium text-[var(--muted)]"> / 100</span>
+            </p>
+            <p className="mt-1 text-xs text-[var(--muted)]">
+              Wellness indicator · Not a diagnosis
+            </p>
           </div>
         )}
-      </motion.div>
 
-      {/* 2. Summary Card + Glossary Tooltips + Read Aloud */}
-      <motion.div variants={sectionItem}>
-        <Card>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-xs font-bold uppercase tracking-wide text-indigo-600 dark:text-cyan-400">
-              In Plain Words
-            </h3>
+        <div className={typeof computedHealthScore === 'number' ? 'sm:col-span-8' : 'sm:col-span-12'}>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-cyan-400">
+              Summary
+            </h2>
             <ReadAloudButton
               text={data.patientSummary}
               language={language}
@@ -195,7 +211,7 @@ export default function ResultsDashboard({
             />
           </div>
 
-          <p className="mt-3 text-sm leading-relaxed text-[var(--text)] sm:text-base">
+          <p className="mt-2 text-base leading-relaxed text-[var(--text)]">
             {highlightedSummary ? (
               <>
                 <span>{highlightedSummary.before}</span>
@@ -210,164 +226,209 @@ export default function ResultsDashboard({
           </p>
 
           {data.attentionPoints?.length > 0 && (
-            <div className="mt-4 rounded-2xl border border-amber-200/80 bg-status-attention-bg p-3.5 dark:border-amber-800/50">
-              <p className="flex items-center gap-1.5 text-xs font-bold text-amber-900 dark:text-amber-300">
-                <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                Key Takeaways
-              </p>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-amber-950 dark:text-amber-100 sm:text-sm">
-                {data.attentionPoints.map((point, idx) => (
-                  <li key={idx}>{point}</li>
-                ))}
-              </ul>
-            </div>
+            <ul className="mt-4 space-y-1.5 text-xs text-[var(--muted)] sm:text-sm">
+              {data.attentionPoints.map((point, idx) => (
+                <li key={idx} className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-status-attention" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
           )}
-        </Card>
-      </motion.div>
+        </div>
+      </section>
 
-      {/* 3. Stats Row + Lazy Donut */}
-      <motion.div variants={sectionItem}>
-        <StatsRow parameters={parameters} disableTilt={disableTilt} />
-      </motion.div>
+      {/* Minimal Stats Strip */}
+      <StatsRow parameters={parameters} />
 
-      {/* 4. Body Systems Map (skeleton while Stage 2 insights load) */}
-      {insightsLoading && !data.bodySystems ? (
-        <Card className="space-y-3">
-          <Skeleton className="h-5 w-44" />
-          <Skeleton className="h-40 rounded-2xl" />
-        </Card>
-      ) : (
-        data.bodySystems?.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            <BodySystemsMap
-              bodySystems={data.bodySystems}
-              activeSystem={activeSystem}
-              onSelectSystem={setActiveSystem}
-            />
-          </motion.div>
-        )
-      )}
-
-      {/* 5. Parameters Grid */}
-      <motion.div variants={sectionItem} className="space-y-4">
+      {/* Minimal Parameter List Section */}
+      <section className="space-y-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-lg font-extrabold text-[var(--text)] sm:text-xl">
-              Test Breakdown
-            </h3>
+            <h2 className="text-lg font-bold text-[var(--text)]">Test Results</h2>
             {activeSystem && (
-              <Chip active onClick={() => setActiveSystem(null)} className="px-2.5 py-0.5 text-xs">
+              <Chip active onClick={() => setActiveSystem(null)} className="px-2.5 py-1 text-xs">
                 {activeSystem} ×
               </Chip>
             )}
           </div>
 
-          <Tabs
-            items={FILTER_TABS}
-            value={filter}
-            onChange={setFilter}
-            variant="pill"
-            layoutId="param-filter-pill"
-            ariaLabel="Filter test parameters"
-            className="no-print w-full sm:w-auto"
-          />
+          <div className="no-print flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search test..."
+                aria-label="Search test names"
+                className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-8 pr-3 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:border-indigo-500 focus:outline-none sm:w-44"
+              />
+            </div>
+
+            <Tabs
+              items={FILTER_TABS}
+              value={filter}
+              onChange={setFilter}
+              variant="underline"
+              layoutId="param-filter-underline"
+              ariaLabel="Filter test parameters"
+            />
+          </div>
         </div>
 
-        <motion.div layout={filteredParameters.length <= 12} className="grid gap-4 md:grid-cols-2">
-          <AnimatePresence mode="popLayout">
-            {filteredParameters.map((param) => (
-              <ParameterCard
-                key={param.name}
-                parameter={param}
-                enableLayout={filteredParameters.length <= 12}
-              />
-            ))}
-          </AnimatePresence>
-        </motion.div>
+        {/* Group 1: Needs attention (N) */}
+        {showNeedsSection && (
+          <div className="space-y-2">
+            <h3 className="text-sm font-bold text-[var(--text)]">
+              Needs attention ({needsAttentionCount})
+            </h3>
+            <div className="divide-y divide-[var(--border)] border-y border-[var(--border)]">
+              {needsAttentionRows.map(([cat, rows]) => (
+                <div key={cat} className="divide-y divide-[var(--border)]">
+                  <div className="bg-slate-50/60 px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)] dark:bg-white/[0.02] sm:px-2">
+                    {cat}
+                  </div>
+                  {rows.map((param) => (
+                    <ParameterCard
+                      key={param.name}
+                      parameter={param}
+                      onAskAi={askAboutParameter}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
-        {filteredParameters.length === 0 && (
-          <Card padding="p-4">
+        {/* Group 2: In range (N) — collapsed by default with Show all toggle */}
+        {showInRangeSection && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-[var(--text)]">
+                In range ({inRangeCount})
+              </h3>
+              {filter !== 'In range' && (
+                <button
+                  type="button"
+                  onClick={() => setShowInRange((prev) => !prev)}
+                  aria-expanded={inRangeExpanded}
+                  className="inline-flex min-h-[44px] items-center gap-1 text-xs font-semibold text-indigo-600 transition-colors hover:text-indigo-800 dark:text-cyan-300"
+                >
+                  <span>{inRangeExpanded ? 'Hide' : 'Show all'}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${
+                      inRangeExpanded ? 'rotate-180' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+            </div>
+
+            <AnimatePresence initial={false}>
+              {inRangeExpanded && (
+                <motion.div
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2 }}
+                  className="divide-y divide-[var(--border)] border-y border-[var(--border)]"
+                >
+                  {inRangeRows.map(([cat, rows]) => (
+                    <div key={cat} className="divide-y divide-[var(--border)]">
+                      <div className="bg-slate-50/60 px-1 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted)] dark:bg-white/[0.02] sm:px-2">
+                        {cat}
+                      </div>
+                      {rows.map((param) => (
+                        <ParameterCard
+                          key={param.name}
+                          parameter={param}
+                          onAskAi={askAboutParameter}
+                        />
+                      ))}
+                    </div>
+                  ))}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        )}
+
+        {!showNeedsSection && !showInRangeSection && (
+          <div className="border-y border-[var(--border)] py-4">
             <EmptyIllustration
               variant="empty"
-              title="No parameters match this filter"
-              subtitle="Try switching back to All or clearing the selected organ filter."
+              title="No matching tests"
+              subtitle="Try clearing your search or switching back to All."
             />
-          </Card>
+          </div>
         )}
-      </motion.div>
+      </section>
 
-      {/* 6. Stage 2 Diet Planner & Follow-Up Timeline */}
-      {insightsLoading && !data.dietPlan && !data.followUpTests ? (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <Card className="space-y-3 lg:col-span-7">
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-28 rounded-xl" />
-          </Card>
-          <Card className="space-y-3 lg:col-span-5">
-            <Skeleton className="h-5 w-44" />
-            <Skeleton className="h-28 rounded-xl" />
-          </Card>
+      {/* Body Systems Map */}
+      {insightsLoading && !data.bodySystems ? (
+        <div className="space-y-3 border-t border-[var(--border)] pt-6">
+          <Skeleton className="h-5 w-44" />
+          <Skeleton className="h-40 rounded-2xl" />
         </div>
       ) : (
-        (data.dietPlan || data.followUpTests?.length > 0) && (
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="grid gap-6 lg:grid-cols-12"
-          >
-            {data.dietPlan && (
-              <div className={data.followUpTests?.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}>
-                <DietPlanner dietPlan={data.dietPlan} />
-              </div>
-            )}
-            {data.followUpTests?.length > 0 && (
-              <div className={data.dietPlan ? 'lg:col-span-5' : 'lg:col-span-12'}>
-                <FollowUpTimeline followUpTests={data.followUpTests} />
-              </div>
-            )}
-          </motion.div>
+        data.bodySystems?.length > 0 && (
+          <BodySystemsMap
+            bodySystems={data.bodySystems}
+            activeSystem={activeSystem}
+            onSelectSystem={setActiveSystem}
+          />
         )
       )}
 
-      {/* 7. Doctor Questions + Lifestyle Tabs */}
-      <motion.div variants={sectionItem} className="grid gap-6 lg:grid-cols-12">
-        <div className={data.lifestyleTips?.length > 0 || insightsLoading ? 'lg:col-span-7' : 'lg:col-span-12'}>
-          <DoctorQuestions
-            questions={data.questionsForDoctor || []}
-            reportType={data.reportType}
-            overallStatus={data.overallStatus}
-            patientSummary={data.patientSummary}
-            healthScore={computedHealthScore}
-            disclaimer={data.disclaimer}
-          />
+      {/* Diet Planner & Follow-Up Timeline */}
+      {insightsLoading && !data.dietPlan && !data.followUpTests ? (
+        <div className="grid gap-6 md:grid-cols-2">
+          <Skeleton className="h-36 rounded-2xl" />
+          <Skeleton className="h-36 rounded-2xl" />
         </div>
-        {(data.lifestyleTips?.length > 0 || insightsLoading) && (
-          <div className="lg:col-span-5">
-            {insightsLoading && !data.lifestyleTips ? (
-              <Card className="space-y-3">
-                <Skeleton className="h-5 w-40" />
-                <Skeleton className="h-28 rounded-xl" />
-              </Card>
-            ) : (
-              <LifestyleTabs lifestyleTips={data.lifestyleTips || []} />
+      ) : (
+        (data.dietPlan || data.followUpTests?.length > 0) && (
+          <div className="grid gap-6 md:grid-cols-2">
+            {data.dietPlan && <DietPlanner dietPlan={data.dietPlan} />}
+            {data.followUpTests?.length > 0 && (
+              <FollowUpTimeline followUpTests={data.followUpTests} />
             )}
           </div>
-        )}
-      </motion.div>
+        )
+      )}
 
-      {/* 8. Compare Reports */}
-      <motion.div variants={sectionItem} className="no-print">
+      {/* Doctor Questions + Lifestyle Tips */}
+      <div className="grid gap-6 md:grid-cols-2">
+        <DoctorQuestions
+          questions={data.questionsForDoctor || []}
+          reportType={data.reportType}
+          overallStatus={data.overallStatus}
+          patientSummary={data.patientSummary}
+          healthScore={computedHealthScore}
+          disclaimer={data.disclaimer}
+        />
+        {(data.lifestyleTips?.length > 0 || insightsLoading) &&
+          (insightsLoading && !data.lifestyleTips ? (
+            <Skeleton className="h-36 rounded-2xl" />
+          ) : (
+            <LifestyleTabs lifestyleTips={data.lifestyleTips || []} />
+          ))}
+      </div>
+
+      {/* Compare Reports */}
+      <div className="no-print">
         <CompareReports
           currentAnalysis={data}
           previousAnalysis={previousAnalysis}
           language={language}
         />
-      </motion.div>
+      </div>
     </motion.div>
   );
 }

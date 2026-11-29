@@ -72,7 +72,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/85 backdrop-blur-md transition-colors duration-300 dark:bg-[#0a0a1f]/85">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         {/* Left: Logo */}
-        <Link to="/" className="flex shrink-0 items-center gap-2.5">
+        <Link to="/" className="flex min-h-[44px] shrink-0 items-center gap-2.5">
           <motion.span
             initial={prefersReducedMotion ? false : { y: -18, scale: 0.85, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
@@ -94,7 +94,7 @@ export default function Navbar() {
               to={link.to}
               end={link.to === '/'}
               className={({ isActive }) =>
-                `relative rounded-xl px-3 py-2 text-xs font-semibold transition-colors xl:text-sm ${
+                `relative inline-flex min-h-[44px] items-center rounded-xl px-3 py-2 text-xs font-semibold transition-colors xl:text-sm ${
                   isActive
                     ? 'text-indigo-700 dark:text-cyan-300'
                     : 'text-[var(--muted)] hover:bg-slate-100/70 hover:text-[var(--text)] dark:hover:bg-white/5'
@@ -128,7 +128,7 @@ export default function Navbar() {
               aria-label="Select language"
               value={language}
               onChange={(e) => setLanguage(e.target.value)}
-              className="h-9 rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-8 pr-2.5 text-xs font-semibold text-[var(--text)] focus:border-indigo-500 focus:outline-none dark:bg-[#12122d]"
+              className="h-11 rounded-xl border border-[var(--border)] bg-[var(--surface)] pl-8 pr-2.5 text-xs font-semibold text-[var(--text)] focus:border-indigo-500 focus:outline-none dark:bg-[#12122d]"
             >
               {LANGUAGES.map((lang) => (
                 <option key={lang} value={lang}>
@@ -144,7 +144,7 @@ export default function Navbar() {
             aria-pressed={largeText}
             aria-label="Toggle large text"
             title="Large text"
-            className={`hidden h-9 items-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-colors sm:inline-flex ${
+            className={`hidden h-11 min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2.5 text-xs font-semibold transition-colors sm:inline-flex ${
               largeText
                 ? 'brand-gradient border-transparent text-white'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
@@ -160,7 +160,7 @@ export default function Navbar() {
             aria-pressed={highContrast}
             aria-label="Toggle high contrast"
             title="High contrast"
-            className={`hidden h-9 items-center gap-1 rounded-xl border px-2 text-xs font-semibold transition-colors xl:inline-flex ${
+            className={`hidden h-11 min-w-[44px] items-center justify-center gap-1 rounded-xl border px-2.5 text-xs font-semibold transition-colors xl:inline-flex ${
               highContrast
                 ? 'brand-gradient border-transparent text-white'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)]'
@@ -174,7 +174,7 @@ export default function Navbar() {
             onClick={toggleDarkMode}
             whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-300 hover:border-indigo-300 dark:text-amber-300"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-300 hover:border-indigo-300 dark:text-amber-300"
           >
             <AnimatePresence mode="wait" initial={false}>
               {darkMode ? (
@@ -203,7 +203,7 @@ export default function Navbar() {
 
           <Link
             to="/analyze"
-            className="brand-gradient hidden rounded-xl px-3.5 py-2 text-xs font-semibold text-white shadow-soft transition-all hover:brightness-110 sm:inline-flex sm:text-sm"
+            className="brand-gradient hidden min-h-[44px] items-center rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-soft transition-all hover:brightness-110 sm:inline-flex sm:text-sm"
           >
             Analyze report
           </Link>
@@ -213,7 +213,7 @@ export default function Navbar() {
             onClick={() => setDrawerOpen((prev) => !prev)}
             aria-expanded={drawerOpen}
             aria-label={drawerOpen ? 'Close menu' : 'Open menu'}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] lg:hidden"
           >
             {drawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>

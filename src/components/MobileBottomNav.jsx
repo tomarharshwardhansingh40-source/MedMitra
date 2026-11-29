@@ -21,7 +21,7 @@ export default function MobileBottomNav() {
             to={to}
             end={end}
             className={({ isActive }) =>
-              `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
+              `flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl py-1 text-[11px] font-semibold transition-colors ${
                 isActive
                   ? 'text-indigo-600 dark:text-cyan-300'
                   : 'text-[var(--muted)] hover:text-[var(--text)]'

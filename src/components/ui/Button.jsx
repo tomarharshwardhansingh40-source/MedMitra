@@ -11,9 +11,9 @@ const VARIANTS = {
 };
 
 const SIZES = {
-  sm: 'px-3.5 py-2 text-xs rounded-xl',
-  md: 'px-5 py-2.5 text-sm rounded-2xl',
-  lg: 'px-7 py-3.5 text-base rounded-2xl',
+  sm: 'min-h-[44px] px-3.5 py-2 text-xs rounded-xl',
+  md: 'min-h-[44px] px-5 py-2.5 text-sm rounded-2xl',
+  lg: 'min-h-[48px] px-7 py-3.5 text-base rounded-2xl',
 };
 
 const Button = forwardRef(function Button(

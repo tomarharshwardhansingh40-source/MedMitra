@@ -77,14 +77,14 @@ const StatusBanner = memo(function StatusBanner({ overallStatus, reportType, urg
             <div className="no-print flex flex-wrap gap-2">
               <a
                 href="tel:108"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-status-critical px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-red-600"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-status-critical px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-red-600"
               >
                 <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Call 108 (ambulance)</span>
               </a>
               <a
                 href="tel:112"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-white px-3.5 py-2 text-xs font-semibold text-status-critical transition-colors hover:bg-red-100 dark:border-red-700 dark:bg-red-950 dark:text-red-200"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-red-300 bg-white px-3.5 py-2 text-xs font-semibold text-status-critical transition-colors hover:bg-red-100 dark:border-red-700 dark:bg-red-950 dark:text-red-200"
               >
                 <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Call 112</span>

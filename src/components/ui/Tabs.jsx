@@ -43,7 +43,7 @@ export default function Tabs({
               type="button"
               onClick={() => onChange(key)}
               onKeyDown={(e) => handleKeyDown(e, idx)}
-              className={`relative z-10 inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+              className={`relative z-10 inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition-colors sm:px-3 sm:text-sm ${
                 active
                   ? 'text-white'
                   : 'text-[var(--muted)] hover:text-[var(--text)]'
@@ -86,7 +86,7 @@ export default function Tabs({
             type="button"
             onClick={() => onChange(key)}
             onKeyDown={(e) => handleKeyDown(e, idx)}
-            className={`relative flex flex-1 items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
+            className={`relative flex min-h-[44px] flex-1 items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
               active
                 ? 'text-indigo-600 dark:text-cyan-300'
                 : 'text-[var(--muted)] hover:text-[var(--text)]'

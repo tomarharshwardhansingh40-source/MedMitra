@@ -223,7 +223,7 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
                 onClick={handleToggleVoice}
                 aria-label={listening ? 'Stop voice input' : 'Start voice input'}
                 aria-pressed={listening}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${
                   listening
                     ? 'bg-status-critical text-white'
                     : 'bg-slate-100 text-[var(--muted)] hover:bg-indigo-50 hover:text-indigo-600 dark:bg-white/10'
@@ -237,14 +237,14 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about a test value..."
-                className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-slate-50/70 px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:border-indigo-500 focus:bg-[var(--surface)] focus:outline-none dark:bg-white/5 sm:text-sm"
+                className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-slate-50/70 px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:border-indigo-500 focus:bg-[var(--surface)] focus:outline-none dark:bg-white/5 sm:text-sm"
               />
 
               <button
                 type="submit"
                 disabled={!input.trim() || sending}
                 aria-label="Send question"
-                className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-all hover:brightness-110 disabled:opacity-40"
+                className="brand-gradient flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white transition-all hover:brightness-110 disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />
               </button>

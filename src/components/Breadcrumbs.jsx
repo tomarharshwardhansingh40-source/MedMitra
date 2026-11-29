@@ -24,7 +24,7 @@ export default function Breadcrumbs() {
       aria-label="Breadcrumb"
       className="no-print mx-auto flex max-w-6xl items-center gap-1.5 px-4 pt-5 text-xs font-medium text-[var(--muted)] sm:px-6"
     >
-      <Link to="/" className="transition-colors hover:text-[var(--primary)]">
+      <Link to="/" className="inline-flex min-h-[44px] items-center transition-colors hover:text-[var(--primary)]">
         Home
       </Link>
       <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />

@@ -74,7 +74,7 @@ export default function ReadAloudButton({
       type="button"
       onClick={handleToggle}
       aria-pressed={speaking}
-      className={`no-print inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+      className={`no-print inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
         speaking
           ? 'brand-gradient text-white shadow-sm'
           : 'border border-[var(--border)] bg-indigo-50/60 text-indigo-700 hover:bg-indigo-100/70 dark:bg-white/5 dark:text-cyan-300 dark:hover:bg-white/10'

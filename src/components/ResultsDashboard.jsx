@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import confetti from 'canvas-confetti';
 import { AlertCircle, RotateCcw, Sparkles } from 'lucide-react';
+import EmptyIllustration from './ui/EmptyIllustration';
 import StatusBanner from './StatusBanner';
 import StatsRow from './StatsRow';
 import ParameterCard from './ParameterCard';
@@ -79,12 +79,19 @@ export default function ResultsDashboard({
 
   useEffect(() => {
     if (!allNormal || prefersReducedMotion) return;
-    confetti({
-      particleCount: 55,
-      spread: 65,
-      origin: { y: 0.7 },
-      colors: ['#0d9488', '#14b8a6', '#ccfbf1', '#16a34a'],
+    let active = true;
+    import('canvas-confetti').then(({ default: confetti }) => {
+      if (!active) return;
+      confetti({
+        particleCount: 55,
+        spread: 65,
+        origin: { y: 0.7 },
+        colors: ['#0d9488', '#14b8a6', '#ccfbf1', '#16a34a'],
+      });
     });
+    return () => {
+      active = false;
+    };
   }, [allNormal, data, prefersReducedMotion]);
 
   const filteredParameters = useMemo(() => {
@@ -262,7 +269,7 @@ export default function ResultsDashboard({
           <div
             role="tablist"
             aria-label="Filter test parameters"
-            className="no-print relative inline-grid grid-cols-3 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800"
+            className="no-print relative inline-grid w-full grid-cols-3 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800 sm:w-auto"
           >
             {FILTER_TABS.map((tab, idx) => {
               const active = filter === tab;
@@ -275,7 +282,7 @@ export default function ResultsDashboard({
                   type="button"
                   onClick={() => setFilter(tab)}
                   onKeyDown={(e) => handleFilterKeyDown(e, idx)}
-                  className={`relative z-10 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
+                  className={`relative z-10 whitespace-nowrap rounded-xl px-2 py-1.5 text-[11px] font-semibold transition-colors sm:px-3 sm:text-sm ${
                     active
                       ? 'text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -304,8 +311,12 @@ export default function ResultsDashboard({
         </motion.div>
 
         {filteredParameters.length === 0 && (
-          <div className="glass-card rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-            No parameters match this filter.
+          <div className="glass-card rounded-2xl p-4">
+            <EmptyIllustration
+              variant="empty"
+              title="No parameters match this filter"
+              subtitle="Try switching back to All or clearing the selected organ filter."
+            />
           </div>
         )}
       </motion.div>

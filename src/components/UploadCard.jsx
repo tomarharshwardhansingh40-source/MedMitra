@@ -10,6 +10,7 @@ import {
   UploadCloud,
   X,
 } from 'lucide-react';
+import EmptyIllustration from './ui/EmptyIllustration';
 
 const LANGUAGES = [
   'English',
@@ -408,9 +409,13 @@ export default function UploadCard({
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="mt-4 rounded-xl border border-red-200 bg-status-critical-bg px-4 py-3 text-xs font-medium text-status-critical dark:border-red-900 dark:bg-red-950/60 dark:text-red-300 sm:text-sm"
+            className="mt-4 rounded-2xl border border-red-200 bg-status-critical-bg/80 p-3 dark:border-red-900 dark:bg-red-950/60"
           >
-            {error}
+            <EmptyIllustration
+              variant="error"
+              title={error}
+              subtitle="Please upload a clear photo or PDF of a medical lab report, or try our sample report."
+            />
           </motion.div>
         )}
       </AnimatePresence>

@@ -86,7 +86,7 @@ export default function GlossaryText({ text = '', glossary = [] }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute bottom-full left-1/2 z-40 mb-2 w-64 -translate-x-1/2 rounded-xl border border-teal-200 bg-white p-3 text-left text-xs leading-relaxed text-slate-700 shadow-soft dark:border-white/15 dark:bg-slate-900 dark:text-slate-200"
+                  className="absolute bottom-full left-1/2 z-40 mb-2 w-56 max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-xl border border-teal-200 bg-white p-3 text-left text-xs leading-relaxed text-slate-700 shadow-soft dark:border-white/15 dark:bg-slate-900 dark:text-slate-200 sm:w-64"
                 >
                   <span className="block font-bold capitalize text-brand-teal-dark dark:text-brand-neon-teal">
                     {seg.entry.term}

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { jsPDF } from 'jspdf';
 import toast from 'react-hot-toast';
 import { Check, ClipboardCopy, Download, Stethoscope } from 'lucide-react';
 
@@ -29,8 +28,9 @@ export default function DoctorQuestions({
     }
   };
 
-  const handleDownloadPdf = () => {
+  const handleDownloadPdf = async () => {
     try {
+      const { jsPDF } = await import('jspdf');
       const doc = new jsPDF({ unit: 'pt', format: 'a4' });
       const pageWidth = doc.internal.pageSize.getWidth();
       const margin = 44;

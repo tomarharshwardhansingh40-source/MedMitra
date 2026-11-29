@@ -5,6 +5,7 @@ import { Toaster } from 'react-hot-toast';
 import AuroraBackground from './components/AuroraBackground';
 import ScrollProgressBar from './components/ScrollProgressBar';
 import CursorSpotlight from './components/CursorSpotlight';
+import WelcomeOverlay from './components/WelcomeOverlay';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import UploadCard from './components/UploadCard';
@@ -23,6 +24,7 @@ export default function App() {
   const lenisRef = useRef(null);
 
   const { analyze, loadSample, reset, loading, error, data, isMock } = useAnalyze();
+  const [welcomeOpen, setWelcomeOpen] = useState(true);
   const [activeFile, setActiveFile] = useState(null);
   const [previousAnalysis, setPreviousAnalysis] = useState(null);
   const [language, setLanguage] = useState('English');
@@ -72,6 +74,7 @@ export default function App() {
   };
 
   const handleTrySample = () => {
+    setWelcomeOpen(false);
     if (data) setPreviousAnalysis(data);
     setActiveFile(null);
     loadSample();
@@ -100,10 +103,18 @@ export default function App() {
           <ScrollProgressBar />
           <CursorSpotlight />
 
+          <WelcomeOverlay
+            open={welcomeOpen}
+            onClose={() => setWelcomeOpen(false)}
+            onTrySample={handleTrySample}
+          />
+
           <Toaster
             position="top-center"
             toastOptions={{
-              className: 'rounded-2xl font-sans text-sm shadow-card',
+              duration: 3000,
+              className:
+                'rounded-2xl border border-teal-100 bg-white/95 font-sans text-sm text-slate-900 shadow-card dark:border-white/15 dark:bg-slate-900 dark:text-white',
             }}
           />
 

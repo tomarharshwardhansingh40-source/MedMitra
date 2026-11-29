@@ -1,7 +1,9 @@
+import { lazy, Suspense } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 import AnimatedNumber from './ui/AnimatedNumber';
 import TiltCard from './ui/TiltCard';
+
+const StatsDonut = lazy(() => import('./StatsDonut'));
 
 const STAT_CONFIG = [
   {
@@ -71,34 +73,9 @@ export default function StatsRow({ parameters = [] }) {
 
         <div className="flex items-center justify-center gap-4 border-t border-slate-200/60 pt-4 dark:border-white/10 sm:col-span-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0">
           <div className="h-28 w-28 shrink-0">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={donutData}
-                  dataKey="value"
-                  nameKey="label"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={30}
-                  outerRadius={48}
-                  paddingAngle={chartData.length > 1 ? 3 : 0}
-                  isAnimationActive={!prefersReducedMotion}
-                  animationDuration={750}
-                >
-                  {donutData.map((entry) => (
-                    <Cell key={entry.key} fill={entry.color} stroke="none" />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    borderRadius: '12px',
-                    border: '1px solid #ccfbf1',
-                    fontSize: '12px',
-                    fontFamily: 'Poppins, sans-serif',
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            <Suspense fallback={<div className="skeleton-shimmer h-28 w-28 rounded-full" />}>
+              <StatsDonut donutData={donutData} showPadding={chartData.length > 1} />
+            </Suspense>
           </div>
 
           <div className="space-y-1 text-left">

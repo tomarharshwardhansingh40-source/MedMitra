@@ -1,10 +1,21 @@
 export const mockAnalysis = {
-  reportType: 'Complete Blood Count (CBC) & Lipid Profile',
-  healthScore: 74,
+  reportType: 'Complete Blood Count (CBC), Sugar & Lipid Profile',
+  healthScore: 62,
   patientSummary:
-    'Most of your blood counts are healthy and within the normal range. Your hemoglobin is slightly on the lower side, and your LDL cholesterol and triglycerides are mildly elevated, which can usually be improved with simple diet and lifestyle changes.',
-  overallStatus: 'Needs Attention',
+    'Most blood counts look healthy, but your fasting blood glucose is in the critical high range and needs prompt review with a doctor. Your hemoglobin is slightly low, and your LDL cholesterol and triglycerides are mildly elevated.',
+  overallStatus: 'Consult Doctor Soon',
   parameters: [
+    {
+      name: 'Fasting Blood Glucose',
+      value: 265,
+      unit: 'mg/dL',
+      referenceRange: '70 - 99',
+      status: 'Critical',
+      system: 'Pancreas',
+      meaning: 'Measures the amount of sugar in your blood after at least 8 hours without food.',
+      whatItMeansForYou:
+        'A reading of 265 mg/dL is significantly above the normal fasting range and worth discussing promptly with a qualified doctor.',
+    },
     {
       name: 'Hemoglobin (Hb)',
       value: 11.4,
@@ -85,13 +96,18 @@ export const mockAnalysis = {
   ],
   bodySystems: [
     {
+      system: 'Pancreas',
+      status: 'Attention',
+      note: 'Fasting blood glucose (265 mg/dL) is markedly elevated — prompt doctor review advised.',
+    },
+    {
       system: 'Heart',
-      status: 'Needs Attention',
+      status: 'Watch',
       note: 'LDL (142 mg/dL) and Triglycerides (176 mg/dL) are mildly above heart-healthy targets.',
     },
     {
       system: 'Blood',
-      status: 'Needs Attention',
+      status: 'Watch',
       note: 'Hemoglobin is slightly low (11.4 g/dL); WBC and Platelet counts are normal.',
     },
     {
@@ -109,11 +125,6 @@ export const mockAnalysis = {
       status: 'Normal',
       note: 'No thyroid markers flagged in this report.',
     },
-    {
-      system: 'Pancreas',
-      status: 'Normal',
-      note: 'No blood sugar or pancreas flags noted.',
-    },
   ],
   dietPlan: {
     eat: [
@@ -126,10 +137,10 @@ export const mockAnalysis = {
     ],
     limit: [
       'Deep-fried samosas & pakoras',
-      'Sugary chai, colas & packaged juices',
+      'Sugary chai, colas & sweets',
       'Excess ghee, butter & vanaspati',
-      'Maida biscuits & bakery puffs',
-      'Late-night heavy biryani/desserts',
+      'Maida biscuits & white bread',
+      'Late-night heavy rice/desserts',
     ],
     sampleDay: {
       breakfast: 'Vegetable oats or moong dal chilla with mint chutney + warm lemon water',
@@ -140,22 +151,26 @@ export const mockAnalysis = {
   },
   followUpTests: [
     {
+      test: 'HbA1c & Repeat Fasting Glucose',
+      why: 'Confirms average 3-month blood sugar alongside the elevated 265 mg/dL fasting reading.',
+      whenToRepeat: 'Promptly with doctor',
+    },
+    {
       test: 'Serum Ferritin & Vitamin B12',
-      why: 'Checks iron stores and B12 levels to clarify the cause of mildly low hemoglobin (11.4 g/dL).',
+      why: 'Checks iron stores and B12 levels to clarify mildly low hemoglobin (11.4 g/dL).',
       whenToRepeat: 'In 2–4 weeks',
     },
     {
-      test: 'Complete Blood Count (CBC)',
-      why: 'Confirms hemoglobin responds well to iron-rich nutrition or doctor-guided supplements.',
-      whenToRepeat: 'In 6–8 weeks',
-    },
-    {
       test: 'Fasting Lipid Profile',
-      why: 'Tracks reduction in LDL cholesterol and triglycerides after diet and exercise changes.',
+      why: 'Tracks reduction in LDL cholesterol and triglycerides after lifestyle changes.',
       whenToRepeat: 'In 3 months',
     },
   ],
   glossary: [
+    {
+      term: 'fasting blood glucose',
+      meaning: 'Blood sugar measured after not eating or drinking calories for 8–12 hours.',
+    },
     {
       term: 'hemoglobin',
       meaning: 'An iron-rich protein in red blood cells that carries oxygen from your lungs to the rest of your body.',
@@ -170,38 +185,39 @@ export const mockAnalysis = {
     },
   ],
   attentionPoints: [
-    'Hemoglobin is mildly low (11.4 g/dL) — worth checking iron/ferritin and B12 with your doctor.',
-    'LDL Cholesterol (142 mg/dL) and Total Cholesterol (218 mg/dL) are above ideal heart-health targets.',
-    'Triglycerides (176 mg/dL) are mildly elevated; cutting refined carbs and sugar can help.',
+    'Fasting Blood Glucose (265 mg/dL) is in the critical range — please contact a doctor promptly.',
+    'Hemoglobin is mildly low (11.4 g/dL) — worth checking iron/ferritin and B12.',
+    'LDL Cholesterol (142 mg/dL) and Triglycerides (176 mg/dL) are above ideal heart-health targets.',
   ],
   questionsForDoctor: [
+    'Should we check an HbA1c test right away to understand my fasting blood glucose of 265 mg/dL?',
+    'What immediate steps or monitoring should I follow until my appointment?',
     'Should I get a serum ferritin or vitamin B12 test to find out why my hemoglobin is 11.4 g/dL?',
-    'Do I need an iron supplement, or can I address my hemoglobin through diet first?',
-    'Given my LDL of 142 mg/dL, can we try lifestyle changes for 3 months before considering medication?',
-    'How soon should I repeat my lipid profile and CBC to track improvement?',
-    'Are there any specific heart-risk factors (like blood pressure or family history) we should review alongside these results?',
+    'Given my LDL of 142 mg/dL, what nutrition and exercise targets are safest for me?',
+    'How soon should I repeat my glucose, CBC, and lipid profile to track progress?',
   ],
   lifestyleTips: [
     {
       category: 'Diet',
-      tip: 'Pair iron-rich foods like spinach, lentils, chickpeas, or dates with vitamin C (lemon, amla) and swap fried snacks for walnuts, almonds, and oats.',
+      tip: 'Focus on high-fiber whole grains (oats, millets), greens like palak/methi, and avoid sugary drinks and refined sweets.',
     },
     {
       category: 'Exercise',
-      tip: 'Aim for 30 minutes of brisk walking, cycling, or yoga 5 days a week to naturally raise HDL cholesterol and lower triglycerides.',
+      tip: 'Aim for 30 minutes of brisk walking after meals or light yoga 5 days a week, once cleared by your doctor.',
     },
     {
       category: 'Sleep',
-      tip: 'Keep a steady 7–8 hour sleep schedule; poor sleep raises stress hormones that can worsen blood lipids and daytime fatigue.',
+      tip: 'Keep a steady 7–8 hour sleep schedule; poor sleep raises stress hormones that affect blood sugar and lipids.',
     },
     {
       category: 'Habits',
-      tip: 'Avoid sugary beverages and late-night heavy dinners, stay hydrated through the day, and avoid smoking or secondhand smoke.',
+      tip: 'Stay hydrated with plain water, avoid late-night heavy dinners, and never skip regular follow-up visits.',
     },
   ],
   urgentFlag: {
-    isUrgent: false,
-    reason: '',
+    isUrgent: true,
+    reason:
+      'Fasting Blood Glucose (265 mg/dL) is markedly elevated into the critical range. Please consult a qualified doctor promptly (or call emergency care if experiencing severe thirst, confusion, dizziness, or vomiting).',
   },
   disclaimer:
     'Educational information only. Not a medical diagnosis. Please review this report with a qualified doctor.',

@@ -13,7 +13,7 @@ app.set('trust proxy', 1);
 const allowedOrigins = new Set(['http://localhost:5173']);
 if (process.env.CLIENT_URL) {
   process.env.CLIENT_URL.split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean)
     .forEach((origin) => allowedOrigins.add(origin));
 }

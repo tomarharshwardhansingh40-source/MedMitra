@@ -65,7 +65,13 @@ export default function AnalyzePage() {
   } = useReport();
 
   const [step, setStep] = useState(1);
+  const [direction, setDirection] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
+
+  const goToStep = (nextStep) => {
+    setDirection(nextStep >= step ? 1 : -1);
+    setStep(nextStep);
+  };
   const [preparingFile, setPreparingFile] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
   const [age, setAge] = useState('');
@@ -227,7 +233,22 @@ export default function AnalyzePage() {
           {loading ? (
             <ScanLoader key="wizard-loader" file={selectedFile} stage={stage} />
           ) : (
-            <Card key={`wizard-step-${step}`} padding="p-5 sm:p-8" className="rounded-3xl">
+            <motion.div
+              key={`wizard-step-${step}`}
+              initial={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: direction * 28 }
+              }
+              animate={{ opacity: 1, x: 0 }}
+              exit={
+                prefersReducedMotion
+                  ? { opacity: 0 }
+                  : { opacity: 0, x: -direction * 28 }
+              }
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+            >
+              <Card padding="p-5 sm:p-8" className="rounded-3xl">
               {step === 1 && (
                 <div className="space-y-6">
                   <div>
@@ -273,13 +294,27 @@ export default function AnalyzePage() {
                         htmlFor="wizard-file-input"
                         className="flex cursor-pointer flex-col items-center justify-center gap-3"
                       >
-                        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
+                        <motion.div
+                          animate={
+                            prefersReducedMotion
+                              ? undefined
+                              : isDragging
+                                ? { y: [0, -8, 0] }
+                                : { y: [0, -4, 0] }
+                          }
+                          transition={{
+                            duration: isDragging ? 0.65 : 2.8,
+                            repeat: Infinity,
+                            ease: 'easeInOut',
+                          }}
+                          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300"
+                        >
                           {preparingFile ? (
                             <Loader2 className="h-7 w-7 animate-spin" />
                           ) : (
                             <UploadCloud className="h-7 w-7" />
                           )}
-                        </div>
+                        </motion.div>
                         <p className="text-sm font-semibold text-[var(--text)] sm:text-base">
                           {preparingFile
                             ? 'Optimizing image...'
@@ -325,7 +360,7 @@ export default function AnalyzePage() {
                   <div className="flex justify-end">
                     <Button
                       disabled={!selectedFile || preparingFile}
-                      onClick={() => setStep(2)}
+                      onClick={() => goToStep(2)}
                     >
                       <span>Next: Language &amp; details</span>
                       <ArrowRight className="h-4 w-4" />
@@ -401,11 +436,11 @@ export default function AnalyzePage() {
                   </div>
 
                   <div className="flex flex-wrap justify-between gap-3">
-                    <Button variant="secondary" onClick={() => setStep(1)}>
+                    <Button variant="secondary" onClick={() => goToStep(1)}>
                       <ArrowLeft className="h-4 w-4" />
                       <span>Back</span>
                     </Button>
-                    <Button onClick={() => setStep(3)}>
+                    <Button onClick={() => goToStep(3)}>
                       <span>Next: Review &amp; explain</span>
                       <ArrowRight className="h-4 w-4" />
                     </Button>
@@ -465,7 +500,7 @@ export default function AnalyzePage() {
                   )}
 
                   <div className="flex flex-wrap justify-between gap-3">
-                    <Button variant="secondary" onClick={() => setStep(2)}>
+                    <Button variant="secondary" onClick={() => goToStep(2)}>
                       <ArrowLeft className="h-4 w-4" />
                       <span>Back</span>
                     </Button>
@@ -476,7 +511,8 @@ export default function AnalyzePage() {
                   </div>
                 </div>
               )}
-            </Card>
+              </Card>
+            </motion.div>
           )}
         </AnimatePresence>
       </div>

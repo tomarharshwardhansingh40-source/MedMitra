@@ -86,7 +86,7 @@ export default function Navbar() {
           </span>
         </Link>
 
-        {/* Center: Desktop nav links */}
+        {/* Center: Desktop nav links with animated layoutId underline */}
         <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
           {CENTER_LINKS.map((link) => (
             <NavLink
@@ -94,14 +94,25 @@ export default function Navbar() {
               to={link.to}
               end={link.to === '/'}
               className={({ isActive }) =>
-                `rounded-xl px-3 py-2 text-xs font-semibold transition-colors xl:text-sm ${
+                `relative rounded-xl px-3 py-2 text-xs font-semibold transition-colors xl:text-sm ${
                   isActive
-                    ? 'bg-indigo-50 text-indigo-700 dark:bg-white/10 dark:text-cyan-300'
+                    ? 'text-indigo-700 dark:text-cyan-300'
                     : 'text-[var(--muted)] hover:bg-slate-100/70 hover:text-[var(--text)] dark:hover:bg-white/5'
                 }`
               }
             >
-              {link.label}
+              {({ isActive }) => (
+                <>
+                  <span>{link.label}</span>
+                  {isActive && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                      className="brand-gradient absolute inset-x-2.5 bottom-0.5 h-0.5 rounded-full"
+                    />
+                  )}
+                </>
+              )}
             </NavLink>
           ))}
         </nav>

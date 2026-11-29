@@ -15,19 +15,16 @@ import {
   Volume2,
 } from 'lucide-react';
 import Hero from '../components/Hero';
+import TestMarquee from '../components/TestMarquee';
+import ScrollStorySection from '../components/ScrollStorySection';
 import Card from '../components/ui/Card';
 import Badge from '../components/ui/Badge';
 import Button from '../components/ui/Button';
+import AnimatedNumber from '../components/ui/AnimatedNumber';
 import SectionHeading from '../components/ui/SectionHeading';
 import SectionReveal from '../components/ui/SectionReveal';
 import { FAQ_ITEMS } from '../data/learnGlossary';
 import { useReport } from '../context/ReportContext';
-
-const STEPS_PREVIEW = [
-  { step: '01', title: 'Upload photo or PDF', desc: 'Resized under 1 MB right in your browser for speed.' },
-  { step: '02', title: 'Choose your language', desc: 'English, Hindi, Hinglish, Marathi, Tamil, Bengali, or Gujarati.' },
-  { step: '03', title: 'See plain explanations', desc: 'Color-coded ranges, organ map, diet tips, and doctor questions.' },
-];
 
 const FEATURE_HIGHLIGHTS = [
   { icon: Globe2, title: '7 Indian Languages', desc: 'Read summaries and chat in the language your family prefers.' },
@@ -67,68 +64,57 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero with CTA + Trust Strip inside */}
       <Hero
         onTrySample={handleTrySample}
         onScrollToUpload={() => navigate('/analyze')}
       />
 
-      {/* Trust Strip */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
-        <div className="grid gap-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-card sm:grid-cols-3 sm:p-5">
-          {[
-            { icon: Lock, title: 'Never Stored', desc: 'Files live in memory only and disappear when you close the tab.' },
-            { icon: Globe2, title: '7 Languages', desc: 'English, Hindi, Hinglish, Marathi, Tamil, Bengali, Gujarati.' },
-            { icon: HeartPulse, title: 'Doctor-Visit Ready', desc: 'Built to prepare questions for your physician, not replace them.' },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="flex items-start gap-3 rounded-2xl p-2">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-                <Icon className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <div>
-                <p className="text-sm font-bold text-[var(--text)]">{title}</p>
-                <p className="mt-0.5 text-xs text-[var(--muted)]">{desc}</p>
-              </div>
+      {/* Counter strip (counts up when visible) + Trust strip */}
+      <SectionReveal className="mx-auto max-w-6xl px-4 pb-10 sm:px-6">
+        <div className="grid gap-3 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-card sm:grid-cols-3 sm:p-6">
+          <div className="flex items-center gap-3.5 rounded-2xl p-2">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
+              <Globe2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-2xl font-extrabold text-[var(--text)]">
+                <AnimatedNumber value={7} /> Languages
+              </p>
+              <p className="text-xs text-[var(--muted)]">English, Hindi, Hinglish &amp; regional</p>
             </div>
-          ))}
-        </div>
-      </SectionReveal>
+          </div>
 
-      {/* How it works preview */}
-      <SectionReveal className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <SectionHeading
-            eyebrow="Simple 3-Step Flow"
-            title="From confusing lab sheet to clear next steps"
-            subtitle="Designed like the health apps you already trust."
-          />
-          <div className="flex items-center gap-2">
-            <Button variant="ghost" size="sm" onClick={() => setWelcomeOpen(true)}>
-              Quick tour
-            </Button>
-            <Link to="/how-it-works">
-              <Button variant="secondary" size="sm">
-                <span>Full walkthrough</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
-            </Link>
+          <div className="flex items-center gap-3.5 rounded-2xl p-2">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
+              <Lock className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-2xl font-extrabold text-[var(--text)]">
+                <AnimatedNumber value={0} /> Stored Files
+              </p>
+              <p className="text-xs text-[var(--muted)]">Processed strictly in memory only</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3.5 rounded-2xl p-2">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
+              <HeartPulse className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="text-2xl font-extrabold text-[var(--text)]">
+                <AnimatedNumber value={30} suffix="s" /> Clarity
+              </p>
+              <p className="text-xs text-[var(--muted)]">Quick tour &amp; doctor-visit prep</p>
+            </div>
           </div>
         </div>
-
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
-          {STEPS_PREVIEW.map((item) => (
-            <Card key={item.step}>
-              <span className="brand-gradient inline-flex rounded-xl px-2.5 py-1 text-xs font-extrabold text-white">
-                Step {item.step}
-              </span>
-              <h3 className="mt-3 text-base font-bold text-[var(--text)]">{item.title}</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
-                {item.desc}
-              </p>
-            </Card>
-          ))}
-        </div>
       </SectionReveal>
+
+      {/* Infinite test names marquee (pauses on hover) */}
+      <TestMarquee />
+
+      {/* Sticky 3-step scroll storytelling */}
+      <ScrollStorySection />
 
       {/* Sample result preview */}
       <SectionReveal className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -144,12 +130,17 @@ export default function HomePage() {
               </h2>
               <p className="text-xs leading-relaxed text-[var(--muted)] sm:text-sm">
                 Explore a realistic CBC, Blood Sugar &amp; Lipid Profile breakdown — complete with
-                color-coded range bars, Body Systems Map, Indian diet planner, and 5 doctor questions.
+                health score gauge, Body Systems Map, Indian diet planner, and 5 doctor questions.
               </p>
-              <Button onClick={handleTrySample}>
-                <span>Open interactive sample report</span>
-                <ArrowRight className="h-4 w-4" />
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button onClick={handleTrySample}>
+                  <span>Open interactive sample report</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button variant="ghost" onClick={() => setWelcomeOpen(true)}>
+                  Quick tour
+                </Button>
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6">

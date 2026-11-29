@@ -11,12 +11,12 @@ const STATUS_TONE = {
   Critical: 'critical',
 };
 
-const ParameterCard = memo(function ParameterCard({ parameter }) {
+const ParameterCard = memo(function ParameterCard({ parameter, enableLayout = true }) {
   const tone = STATUS_TONE[parameter.status] || 'normal';
 
   return (
     <motion.div
-      layout
+      layout={enableLayout}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}

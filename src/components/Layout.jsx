@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
+import { useLocation, useNavigate, useOutlet } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import Lenis from 'lenis';
 import AuroraBackground from './AuroraBackground';
 import ScrollProgressBar from './ScrollProgressBar';
+import RouteProgressBar from './RouteProgressBar';
 import CursorSpotlight from './CursorSpotlight';
 import WelcomeOverlay from './WelcomeOverlay';
 import Navbar from './Navbar';
@@ -29,6 +30,7 @@ const PAGE_TITLES = {
 export default function Layout() {
   const prefersReducedMotion = useReducedMotion();
   const { pathname } = useLocation();
+  const outlet = useOutlet();
   const navigate = useNavigate();
   const lenisRef = useRef(null);
 
@@ -65,7 +67,6 @@ export default function Layout() {
     };
   }, [prefersReducedMotion]);
 
-  // Scroll to top + update document title on route change
   useEffect(() => {
     document.title = PAGE_TITLES[pathname] || 'ReportSaathi';
     if (lenisRef.current) {
@@ -94,6 +95,7 @@ export default function Layout() {
       <div className="app-shell relative flex min-h-screen flex-col pb-14 transition-colors duration-300 md:pb-0">
         <AuroraBackground />
         <ScrollProgressBar />
+        <RouteProgressBar />
         <CursorSpotlight />
 
         <WelcomeOverlay
@@ -106,7 +108,17 @@ export default function Layout() {
 
         <main className="relative z-20 flex-1">
           <Breadcrumbs />
-          <Outlet />
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={pathname}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -16 }}
+              transition={{ duration: 0.25, ease: 'easeOut' }}
+            >
+              {outlet}
+            </motion.div>
+          </AnimatePresence>
         </main>
 
         <Footer />

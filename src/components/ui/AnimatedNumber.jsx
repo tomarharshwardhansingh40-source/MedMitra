@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { useInView, useReducedMotion } from 'framer-motion';
 
 export default function AnimatedNumber({ value = 0, duration = 700, suffix = '' }) {
   const prefersReducedMotion = useReducedMotion();
+  const ref = useRef(null);
+  const inView = useInView(ref, { once: true, amount: 0.2 });
   const [display, setDisplay] = useState(prefersReducedMotion ? value : 0);
 
   useEffect(() => {
@@ -10,6 +12,7 @@ export default function AnimatedNumber({ value = 0, duration = 700, suffix = '' 
       setDisplay(value);
       return;
     }
+    if (!inView) return;
 
     let frameId;
     const start = performance.now();
@@ -25,10 +28,10 @@ export default function AnimatedNumber({ value = 0, duration = 700, suffix = '' 
 
     frameId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frameId);
-  }, [value, duration, prefersReducedMotion]);
+  }, [value, duration, inView, prefersReducedMotion]);
 
   return (
-    <span>
+    <span ref={ref}>
       {display}
       {suffix}
     </span>

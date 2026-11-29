@@ -1,54 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, Globe2, Lock, Sparkles, Stethoscope } from 'lucide-react';
+import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
+import { ArrowRight, Globe2, Lock, Sparkles, Stethoscope } from 'lucide-react';
 import MagneticButton from './ui/MagneticButton';
 import Button from './ui/Button';
+import Badge from './ui/Badge';
 import GradientText from './ui/GradientText';
 import TiltCard from './ui/TiltCard';
 
-const HEADLINE_WORDS = ['Understand', 'your', 'medical', 'report', 'in', '30', 'seconds.'];
+const HEADLINE_LINES = [
+  { text: 'Understand your', gradient: false },
+  { text: 'medical report in', gradient: false },
+  { text: '30 seconds.', gradient: true },
+];
 
 const TRUST_CHIPS = [
-  { label: 'Hindi + English', icon: Globe2 },
+  { label: 'Hindi + 6 Languages', icon: Globe2 },
   { label: 'Never stored', icon: Lock },
   { label: 'Not a diagnosis', icon: Stethoscope },
 ];
 
-const containerVariants = {
+const lineContainerVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.06,
-      delayChildren: 0.12,
+      staggerChildren: 0.11,
+      delayChildren: 0.1,
     },
   },
 };
 
-const wordVariants = {
-  hidden: { opacity: 0, y: 18 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      type: 'spring',
-      stiffness: 280,
-      damping: 22,
-    },
-  },
-};
-
-const chipContainerVariants = {
-  hidden: {},
-  visible: {
-    transition: {
-      staggerChildren: 0.1,
-      delayChildren: 0.48,
-    },
-  },
-};
-
-const chipVariants = {
-  hidden: { opacity: 0, y: 14 },
+const lineVariants = {
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
@@ -67,10 +49,21 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
   const [tabHidden, setTabHidden] = useState(
     typeof document !== 'undefined' ? document.hidden : false
   );
+  const [isDesktopPointer, setIsDesktopPointer] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const parallaxLeftX = useSpring(mouseX, { stiffness: 120, damping: 20 });
+  const parallaxLeftY = useSpring(mouseY, { stiffness: 120, damping: 20 });
 
   useEffect(() => {
     const onVisChange = () => setTabHidden(document.hidden);
     document.addEventListener('visibilitychange', onVisChange);
+
+    const fine =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    setIsDesktopPointer(fine);
 
     let observer;
     if (typeof IntersectionObserver !== 'undefined' && sectionRef.current) {
@@ -89,6 +82,15 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
 
   const ecgActive = !prefersReducedMotion && inView && !tabHidden;
 
+  const handleMouseMove = (e) => {
+    if (!isDesktopPointer || prefersReducedMotion || !sectionRef.current) return;
+    const rect = sectionRef.current.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ny = (e.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx * 18);
+    mouseY.set(ny * 14);
+  };
+
   const handleScrollToUpload = () => {
     if (onScrollToUpload) {
       onScrollToUpload();
@@ -101,10 +103,42 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
     <section
       ref={sectionRef}
       id="top"
-      className="relative overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-24"
+      onMouseMove={handleMouseMove}
+      className="relative overflow-hidden px-4 pb-14 pt-12 sm:px-6 sm:pb-20 sm:pt-20"
     >
-      <div className="relative mx-auto max-w-4xl text-center">
-        {/* Animated ECG / Heartbeat SVG line (pauses when off-screen or tab hidden) */}
+      <div className="relative mx-auto max-w-5xl text-center">
+        {/* Two floating glass "result" cards with mouse-parallax (desktop only, limited hero blur) */}
+        <motion.div
+          aria-hidden="true"
+          style={isDesktopPointer && !prefersReducedMotion ? { x: parallaxLeftX, y: parallaxLeftY } : undefined}
+          className="pointer-events-none absolute -left-2 top-10 hidden w-52 rounded-2xl border border-[var(--border)] bg-white/75 p-3.5 text-left shadow-card backdrop-blur-md dark:bg-white/10 lg:block"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[var(--text)]">Hemoglobin</span>
+            <Badge tone="warning">Low</Badge>
+          </div>
+          <p className="mt-1 text-base font-extrabold text-[var(--text)]">11.4 g/dL</p>
+          <p className="mt-0.5 text-[10px] text-[var(--muted)]">Ref: 12.0 – 15.5</p>
+        </motion.div>
+
+        <motion.div
+          aria-hidden="true"
+          style={
+            isDesktopPointer && !prefersReducedMotion
+              ? { x: parallaxLeftX, y: parallaxLeftY }
+              : undefined
+          }
+          className="pointer-events-none absolute -right-2 bottom-10 hidden w-52 rounded-2xl border border-[var(--border)] bg-white/75 p-3.5 text-left shadow-card backdrop-blur-md dark:bg-white/10 lg:block"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-bold text-[var(--text)]">HDL Cholesterol</span>
+            <Badge tone="normal">Normal</Badge>
+          </div>
+          <p className="mt-1 text-base font-extrabold text-[var(--text)]">46 mg/dL</p>
+          <p className="mt-0.5 text-[10px] text-[var(--muted)]">Ref: &gt; 40 mg/dL</p>
+        </motion.div>
+
+        {/* Drawing ECG Line behind headline */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-1/2 -z-0 -translate-y-1/2 opacity-25 sm:opacity-35"
@@ -154,32 +188,29 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.08 }}
-          className="aurora-card relative z-10 mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-indigo-700 backdrop-blur-sm dark:text-cyan-300 sm:text-sm"
+          transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.06 }}
+          className="aurora-card relative z-10 mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-indigo-700 dark:text-cyan-300 sm:text-sm"
         >
           <span className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-400" />
           AI Medical Report Explainer
         </motion.div>
 
+        {/* Split-text headline revealing line by line */}
         <motion.h1
-          variants={containerVariants}
+          variants={lineContainerVariants}
           initial="hidden"
           animate="visible"
-          className="relative z-10 mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[var(--text)] sm:text-5xl md:text-[3.4rem] md:leading-[1.15]"
+          className="relative z-10 mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[var(--text)] sm:text-5xl md:text-[3.45rem] md:leading-[1.12]"
         >
-          {HEADLINE_WORDS.map((word, index) => {
-            const isHighlight = word === '30' || word === 'seconds.';
-            return (
-              <motion.span
-                key={`${word}-${index}`}
-                variants={wordVariants}
-                className="inline-block"
-              >
-                {isHighlight ? <GradientText>{word}</GradientText> : word}
-                {index < HEADLINE_WORDS.length - 1 ? '\u00A0' : ''}
-              </motion.span>
-            );
-          })}
+          {HEADLINE_LINES.map((line) => (
+            <motion.span key={line.text} variants={lineVariants} className="block">
+              {line.gradient ? (
+                <GradientText animateShift>{line.text}</GradientText>
+              ) : (
+                line.text
+              )}
+            </motion.span>
+          ))}
         </motion.h1>
 
         <motion.p
@@ -203,8 +234,8 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
             onClick={handleScrollToUpload}
             className="brand-gradient group rounded-2xl px-7 py-4 text-base font-semibold text-white shadow-soft transition-all hover:brightness-110 dark:shadow-glow-indigo"
           >
-            <span>Upload Your Report</span>
-            <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+            <span>Analyze Your Report</span>
+            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </MagneticButton>
 
           {onTrySample && (
@@ -215,25 +246,18 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           )}
         </motion.div>
 
-        <motion.div
-          variants={chipContainerVariants}
-          initial="hidden"
-          animate="visible"
-          className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
-        >
+        <div className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           {TRUST_CHIPS.map(({ label, icon: Icon }) => (
-            <motion.div key={label} variants={chipVariants}>
-              <TiltCard maxTilt={3} className="px-4 py-2">
-                <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text)] sm:text-sm">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
-                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span>{label}</span>
-                </div>
-              </TiltCard>
-            </motion.div>
+            <TiltCard key={label} maxTilt={3} className="px-4 py-2">
+              <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text)] sm:text-sm">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span>{label}</span>
+              </div>
+            </TiltCard>
           ))}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

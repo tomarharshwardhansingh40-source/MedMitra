@@ -3,10 +3,13 @@ import { Check, FileText, Loader2 } from 'lucide-react';
 import Card from './ui/Card';
 
 const STEPS = [
-  { key: 'uploading', label: 'Uploading' },
-  { key: 'reading', label: 'Reading' },
-  { key: 'explaining', label: 'Explaining' },
+  { key: 'uploading', label: 'Uploading', pct: 35 },
+  { key: 'reading', label: 'Reading', pct: 68 },
+  { key: 'explaining', label: 'Explaining', pct: 92 },
 ];
+
+const RING_R = 26;
+const RING_CIRC = 2 * Math.PI * RING_R;
 
 export default function ScanLoader({ file, stage = 'uploading' }) {
   const prefersReducedMotion = useReducedMotion();
@@ -14,6 +17,8 @@ export default function ScanLoader({ file, stage = 'uploading' }) {
     0,
     STEPS.findIndex((s) => s.key === stage)
   );
+  const progressPct = STEPS[activeIdx]?.pct || 35;
+  const ringOffset = RING_CIRC * (1 - progressPct / 100);
 
   return (
     <motion.div
@@ -80,9 +85,55 @@ export default function ScanLoader({ file, stage = 'uploading' }) {
           )}
         </div>
 
+        {/* Progress ring */}
+        <div className="mt-5 flex items-center justify-center gap-3">
+          <div className="relative flex h-14 w-14 items-center justify-center">
+            <svg viewBox="0 0 64 64" className="-rotate-90 h-14 w-14">
+              <circle
+                cx="32"
+                cy="32"
+                r={RING_R}
+                fill="none"
+                strokeWidth="5"
+                className="stroke-slate-200/70 dark:stroke-white/10"
+              />
+              <motion.circle
+                cx="32"
+                cy="32"
+                r={RING_R}
+                fill="none"
+                stroke="url(#scan-ring-grad)"
+                strokeWidth="5"
+                strokeLinecap="round"
+                strokeDasharray={RING_CIRC}
+                animate={{ strokeDashoffset: ringOffset }}
+                transition={{ duration: 0.45, ease: 'easeOut' }}
+              />
+              <defs>
+                <linearGradient id="scan-ring-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                  <stop stopColor="#4f46e5" />
+                  <stop offset="0.55" stopColor="#7c3aed" />
+                  <stop offset="1" stopColor="#06b6d4" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <span className="absolute text-xs font-extrabold text-[var(--text)]">
+              {progressPct}%
+            </span>
+          </div>
+          <div className="text-left">
+            <p className="text-sm font-bold text-[var(--text)]">
+              {STEPS[activeIdx]?.label}...
+            </p>
+            <p className="text-xs text-[var(--muted)]">
+              Processed in memory only
+            </p>
+          </div>
+        </div>
+
         <ol
           aria-label="Analysis progress"
-          className="mx-auto mt-6 grid max-w-md grid-cols-3 gap-2"
+          className="mx-auto mt-5 grid max-w-md grid-cols-3 gap-2"
         >
           {STEPS.map((step, idx) => {
             const isDone = idx < activeIdx;
@@ -91,12 +142,13 @@ export default function ScanLoader({ file, stage = 'uploading' }) {
             return (
               <li
                 key={step.key}
-                className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${isDone
-                  ? 'border-green-200 bg-status-normal-bg text-status-normal dark:border-green-800/60 dark:text-green-300'
-                  : isCurrent
-                    ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-cyan-400/50 dark:bg-indigo-500/20 dark:text-cyan-300'
-                    : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
-                  }`}
+                className={`flex items-center justify-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition-colors ${
+                  isDone
+                    ? 'border-green-200 bg-status-normal-bg text-status-normal dark:border-green-800/60 dark:text-green-300'
+                    : isCurrent
+                      ? 'border-indigo-300 bg-indigo-50 text-indigo-700 dark:border-cyan-400/50 dark:bg-indigo-500/20 dark:text-cyan-300'
+                      : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]'
+                }`}
               >
                 {isDone ? (
                   <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -110,10 +162,6 @@ export default function ScanLoader({ file, stage = 'uploading' }) {
             );
           })}
         </ol>
-
-        <p className="mt-3 text-xs text-[var(--muted)]">
-          Your report is processed in memory and never stored
-        </p>
       </Card>
     </motion.div>
   );

@@ -4,6 +4,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import analyzeRouter from './routes/analyze.js';
 import insightsRouter from './routes/insights.js';
+import agentRouter from './routes/agent.js';
 import chatRouter from './routes/chat.js';
 import compareRouter from './routes/compare.js';
 
@@ -50,6 +51,7 @@ app.use('/api', limiter);
 
 app.use('/api/analyze', analyzeRouter);
 app.use('/api/insights', insightsRouter);
+app.use('/api/agent', agentRouter);
 app.use('/api/chat', chatRouter);
 app.use('/api/compare', compareRouter);
 

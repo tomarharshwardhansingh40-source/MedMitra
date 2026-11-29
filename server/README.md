@@ -1,6 +1,6 @@
 # ReportSaathi Server
 
-Express + Gemini (`@google/genai`) API for explaining medical reports in plain language, answering follow-up questions, and comparing two reports. Compatible with local Node development and Vercel serverless functions.
+Express + Gemini (`@google/genai`) API for explaining medical reports in plain language, streaming Saathi agent Q&A, generating stage-2 insights, and comparing two reports. Compatible with local Node development and Vercel serverless functions (`bom1`).
 
 ## Run Locally
 
@@ -15,8 +15,8 @@ The server listens on `http://localhost:8000` by default.
 
 ## Environment Variables
 
-- `GEMINI_API_KEY` — Google Gemini API key (required for `/api/analyze`, `/api/chat`, and `/api/compare`)
-- `GEMINI_MODEL` — Gemini model name (defaults to `gemini-3-flash-preview`)
+- `GEMINI_API_KEY` — Google Gemini API key
+- `GEMINI_MODEL` — Gemini Flash model name (defaults to `gemini-3-flash-preview`)
 - `MONGODB_URI` — MongoDB connection string for anonymous `UsageLog` entries (optional; skipped if omitted)
 - `CLIENT_URL` — Frontend origin(s), comma-separated, e.g. `https://your-app.vercel.app` (`http://localhost:5173` is always allowed)
 - `PORT` — Local dev port (defaults to `8000`)
@@ -33,7 +33,7 @@ Health check (`GET /api/health`):
 curl http://localhost:8000/api/health
 ```
 
-Analyze a report (`POST /api/analyze` — returns `healthScore`, `bodySystems`, `dietPlan`, `followUpTests`, `glossary`, `parameters`, `questionsForDoctor`, `lifestyleTips`, `urgentFlag`, `disclaimer`):
+Stage 1 — Core report extraction (`POST /api/analyze` — returns `parameters` including `valueNum`, `refLow`, `refHigh`, `category`, plus `patientSummary`, `questionsForDoctor`, `urgentFlag`, `disclaimer`):
 
 ```bash
 curl -X POST http://localhost:8000/api/analyze \
@@ -41,7 +41,23 @@ curl -X POST http://localhost:8000/api/analyze \
   -d '{"fileBase64":"<BASE64_DATA>","mimeType":"image/jpeg","language":"English","age":34,"gender":"Female"}'
 ```
 
-Ask a follow-up question (`POST /api/chat`):
+Stage 2 — Background insights (`POST /api/insights`):
+
+```bash
+curl -X POST http://localhost:8000/api/insights \
+  -H "Content-Type: application/json" \
+  -d '{"coreAnalysis":{"reportType":"CBC","overallStatus":"Needs Attention","parameters":[]},"language":"English"}'
+```
+
+Streaming Saathi agent (`POST /api/agent` — streams plain-text chunks; use `curl -N` for unbuffered streaming):
+
+```bash
+curl -N -X POST http://localhost:8000/api/agent \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Is my hemoglobin very low?","history":[],"report":{"core":{"reportType":"CBC","parameters":[{"name":"Hemoglobin","value":"11.4","valueNum":11.4,"unit":"g/dL","refLow":12,"refHigh":15.5,"status":"Low"}]}},"language":"English"}'
+```
+
+Non-streaming chat (`POST /api/chat`):
 
 ```bash
 curl -X POST http://localhost:8000/api/chat \

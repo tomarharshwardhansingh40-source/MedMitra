@@ -11,7 +11,7 @@ export const ALLOWED_LANGUAGES = new Set([
 ]);
 
 export const CORE_SYSTEM_INSTRUCTION =
-  "You explain medical reports to non-medical patients. Extract every value exactly as printed; never invent values. Compare each to the printed reference range (if absent, use standard adult ranges and say so). Write in the requested language using simple words, no jargon. Keep patientSummary to max 3 short sentences. Keep each parameter meaning to max 10 words. Put whatItMeansForYou ONLY for abnormal values (max 20 words); use empty string '' for Normal values. NEVER diagnose, NEVER name medicines or dosages, NEVER say someone is definitely ill; use 'may indicate' and 'worth discussing with your doctor'. Set urgentFlag.isUrgent=true for critical values. Return exactly 5 short one-line questionsForDoctor. If the file is not a medical report, set isMedicalReport=false. Always include a short disclaimer.";
+  "You explain medical reports to non-medical patients. Extract every value exactly as printed; never invent values. Compare each to the printed reference range (if absent, use standard adult ranges and say so). For each parameter also output plain numbers without commas: valueNum (number or null), refLow (number or null), refHigh (number or null), and category ('Blood Count', 'Lipids', 'Sugar', 'Liver', 'Kidney', 'Thyroid', 'Vitamins', or 'Other'). For one-sided ranges like '<200' set refLow=null and refHigh=200; for '>40' set refLow=40 and refHigh=null. Write in the requested language using simple words, no jargon. Keep patientSummary to max 3 short sentences. Keep each parameter meaning to max 10 words. Put whatItMeansForYou ONLY for abnormal values (max 20 words); use empty string '' for Normal values. NEVER diagnose, NEVER name medicines or dosages, NEVER say someone is definitely ill; use 'may indicate' and 'worth discussing with your doctor'. Set urgentFlag.isUrgent=true for critical values. Return exactly 5 short one-line questionsForDoctor. If the file is not a medical report, set isMedicalReport=false. Always include a short disclaimer.";
 
 export const CORE_REPORT_SCHEMA = {
   type: Type.OBJECT,
@@ -30,8 +30,12 @@ export const CORE_REPORT_SCHEMA = {
         properties: {
           name: { type: Type.STRING },
           value: { type: Type.STRING },
+          valueNum: { type: Type.NUMBER, nullable: true },
           unit: { type: Type.STRING },
           referenceRange: { type: Type.STRING },
+          refLow: { type: Type.NUMBER, nullable: true },
+          refHigh: { type: Type.NUMBER, nullable: true },
+          category: { type: Type.STRING },
           status: {
             type: Type.STRING,
             enum: ['Normal', 'Low', 'High', 'Critical'],
@@ -42,8 +46,12 @@ export const CORE_REPORT_SCHEMA = {
         required: [
           'name',
           'value',
+          'valueNum',
           'unit',
           'referenceRange',
+          'refLow',
+          'refHigh',
+          'category',
           'status',
           'meaning',
           'whatItMeansForYou',

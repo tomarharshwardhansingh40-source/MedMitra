@@ -66,7 +66,7 @@ export default function TiltCard({
             }
           : undefined
       }
-      className={`glass-card relative overflow-hidden rounded-2xl shadow-card transition-colors duration-300 ${className}`}
+      className={`aurora-card relative overflow-hidden rounded-2xl transition-colors duration-300 ${className}`}
     >
       {canTilt && (
         <motion.div
@@ -74,7 +74,7 @@ export default function TiltCard({
           style={{ x: glareX, y: glareY }}
           animate={{ opacity: hovered ? 0.42 : 0 }}
           transition={{ duration: 0.2 }}
-          className="pointer-events-none absolute -inset-1/2 bg-[radial-gradient(circle,rgba(255,255,255,0.32)_0%,transparent_55%)] dark:bg-[radial-gradient(circle,rgba(45,212,191,0.16)_0%,transparent_55%)]"
+          className="pointer-events-none absolute -inset-1/2 bg-[radial-gradient(circle,rgba(255,255,255,0.32)_0%,transparent_55%)] dark:bg-[radial-gradient(circle,rgba(6,182,212,0.16)_0%,transparent_55%)]"
         />
       )}
       <div className="relative z-10">{children}</div>

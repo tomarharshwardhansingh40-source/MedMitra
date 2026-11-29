@@ -129,18 +129,18 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.85, y: 16 }}
             transition={{ type: 'spring', stiffness: 320, damping: 26 }}
-            className="mb-3 flex h-[25rem] w-[calc(100vw-2rem)] max-w-sm origin-bottom-right flex-col overflow-hidden rounded-2xl border border-teal-100 bg-white shadow-soft transition-colors duration-300 dark:border-white/15 dark:bg-[#081d26]"
+            className="mb-3 flex h-[25rem] w-[calc(100vw-2rem)] max-w-sm origin-bottom-right flex-col overflow-hidden rounded-3xl border border-[var(--border)] bg-white shadow-soft transition-colors duration-300 dark:bg-[#0f102c]"
           >
-            <div className="flex items-center justify-between bg-gradient-to-r from-brand-teal to-brand-emerald px-4 py-3 text-white">
+            <div className="brand-gradient flex items-center justify-between px-4 py-3 text-white">
               <div>
-                <p className="text-sm font-semibold">Ask ReportSaathi</p>
-                <p className="text-[11px] text-teal-100">Language: {language}</p>
+                <p className="text-sm font-bold">Ask ReportSaathi</p>
+                <p className="text-[11px] text-indigo-100">Language: {language}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close chat"
-                className="rounded-lg p-1 text-teal-50 transition-colors hover:bg-white/15"
+                className="rounded-lg p-1 text-indigo-50 transition-colors hover:bg-white/15"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -155,10 +155,10 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
                   <div
                     className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
                       msg.role === 'user'
-                        ? 'bg-brand-teal text-white'
+                        ? 'brand-gradient text-white'
                         : msg.isError
-                          ? 'border border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200'
-                          : 'bg-slate-100 text-slate-800 dark:bg-white/10 dark:text-slate-100'
+                          ? 'border border-amber-200 bg-status-attention-bg text-amber-900 dark:border-amber-800 dark:text-amber-200'
+                          : 'bg-slate-100 text-[var(--text)] dark:bg-white/10'
                     }`}
                   >
                     {msg.text}
@@ -182,7 +182,7 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
                             ? { duration: 0 }
                             : { duration: 0.8, repeat: Infinity, delay, ease: 'easeInOut' }
                         }
-                        className="h-1.5 w-1.5 rounded-full bg-brand-teal dark:bg-brand-neon-teal"
+                        className="h-1.5 w-1.5 rounded-full bg-indigo-600 dark:bg-cyan-400"
                       />
                     ))}
                   </div>
@@ -190,9 +190,8 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
               )}
             </div>
 
-            {/* Animated waveform indicator while listening */}
             {listening && (
-              <div className="flex items-center justify-center gap-2 border-t border-teal-100 bg-brand-mint-soft/70 px-3 py-1.5 text-[11px] font-semibold text-brand-teal-dark dark:border-white/10 dark:bg-teal-950/50 dark:text-brand-neon-teal">
+              <div className="flex items-center justify-center gap-2 border-t border-[var(--border)] bg-indigo-50/70 px-3 py-1.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-500/20 dark:text-cyan-300">
                 <span className="flex h-3.5 items-center gap-0.5" aria-hidden="true">
                   {[0, 0.1, 0.2, 0.3].map((delay, idx) => (
                     <motion.span
@@ -207,7 +206,7 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
                           ? { duration: 0 }
                           : { duration: 0.75, repeat: Infinity, delay, ease: 'easeInOut' }
                       }
-                      className="h-3 w-0.5 origin-center rounded-full bg-brand-teal dark:bg-brand-neon-teal"
+                      className="h-3 w-0.5 origin-center rounded-full bg-indigo-600 dark:bg-cyan-400"
                     />
                   ))}
                 </span>
@@ -217,7 +216,7 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
 
             <form
               onSubmit={handleSend}
-              className="flex items-center gap-1.5 border-t border-slate-100 p-2.5 dark:border-white/10"
+              className="flex items-center gap-1.5 border-t border-[var(--border)] p-2.5"
             >
               <button
                 type="button"
@@ -227,7 +226,7 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors ${
                   listening
                     ? 'bg-status-critical text-white'
-                    : 'bg-slate-100 text-slate-600 hover:bg-brand-mint-soft hover:text-brand-teal-dark dark:bg-white/10 dark:text-slate-300'
+                    : 'bg-slate-100 text-[var(--muted)] hover:bg-indigo-50 hover:text-indigo-600 dark:bg-white/10'
                 }`}
               >
                 {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -238,14 +237,14 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask about a test value..."
-                className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-teal focus:bg-white focus:outline-none dark:border-white/15 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
+                className="min-w-0 flex-1 rounded-xl border border-[var(--border)] bg-slate-50/70 px-3 py-2 text-xs text-[var(--text)] placeholder:text-[var(--muted)] focus:border-indigo-500 focus:bg-[var(--surface)] focus:outline-none dark:bg-white/5 sm:text-sm"
               />
 
               <button
                 type="submit"
                 disabled={!input.trim() || sending}
                 aria-label="Send question"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-teal text-white transition-colors hover:bg-brand-teal-dark disabled:bg-slate-200 disabled:text-slate-400 dark:disabled:bg-slate-700"
+                className="brand-gradient flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white transition-all hover:brightness-110 disabled:opacity-40"
               >
                 <Send className="h-4 w-4" />
               </button>
@@ -260,7 +259,7 @@ export default function ChatPanel({ reportSummary, language = 'English' }) {
         whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
         whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
         aria-label={open ? 'Close Q&A chat' : 'Open Q&A chat'}
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-brand-teal to-brand-emerald text-white shadow-soft transition-colors hover:from-brand-teal-dark hover:to-emerald-600 focus:outline-none focus:ring-4 focus:ring-teal-500/30"
+        className="brand-gradient flex h-12 w-12 items-center justify-center rounded-full text-white shadow-soft transition-all hover:brightness-110 dark:shadow-glow-cyan"
       >
         {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
       </motion.button>

@@ -1,6 +1,8 @@
 import { memo, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Dumbbell, HeartHandshake, Moon, Utensils } from 'lucide-react';
+import Card from './ui/Card';
+import Tabs from './ui/Tabs';
 
 const TABS = [
   { key: 'Diet', label: 'Diet', Icon: Utensils },
@@ -52,60 +54,23 @@ const LifestyleTabs = memo(function LifestyleTabs({ lifestyleTips = [] }) {
   const ActiveIcon = TABS.find((t) => t.key === activeTab)?.Icon || Utensils;
 
   return (
-    <div className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6">
-      <h3 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+    <Card>
+      <h3 className="text-base font-extrabold text-[var(--text)] sm:text-lg">
         Everyday Wellness Tips
       </h3>
-      <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+      <p className="mt-0.5 text-xs text-[var(--muted)]">
         Gentle lifestyle habits tailored to your report
       </p>
 
-      {/* Tabs with sliding underline (layoutId) */}
-      <div
-        role="tablist"
-        aria-label="Lifestyle tips"
-        className="mt-4 flex gap-1 border-b border-slate-200 dark:border-slate-700"
-      >
-        {TABS.map(({ key, label, Icon }, idx) => {
-          const isActive = activeTab === key;
-          return (
-            <button
-              key={key}
-              role="tab"
-              aria-selected={isActive}
-              tabIndex={isActive ? 0 : -1}
-              type="button"
-              onClick={() => setActiveTab(key)}
-              onKeyDown={(e) => {
-                if (e.key === 'ArrowRight') {
-                  e.preventDefault();
-                  setActiveTab(TABS[(idx + 1) % TABS.length].key);
-                } else if (e.key === 'ArrowLeft') {
-                  e.preventDefault();
-                  setActiveTab(TABS[(idx - 1 + TABS.length) % TABS.length].key);
-                }
-              }}
-              className={`relative flex flex-1 items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
-                isActive
-                  ? 'text-brand-teal dark:text-teal-300'
-                  : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
-              <span>{label}</span>
-              {isActive && (
-                <motion.span
-                  layoutId="lifestyle-tab-underline"
-                  transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                  className="absolute inset-x-1 -bottom-px h-0.5 rounded-full bg-brand-teal dark:bg-teal-400"
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
+      <Tabs
+        items={TABS}
+        value={activeTab}
+        onChange={setActiveTab}
+        layoutId="lifestyle-tab-underline"
+        ariaLabel="Lifestyle tips"
+        className="mt-4"
+      />
 
-      {/* Cross-fade panel */}
       <div className="mt-4 min-h-[96px]">
         <AnimatePresence mode="wait">
           <motion.div
@@ -120,31 +85,31 @@ const LifestyleTabs = memo(function LifestyleTabs({ lifestyleTips = [] }) {
               activeTips.map((item, idx) => (
                 <div
                   key={`${activeTab}-${idx}`}
-                  className="flex items-start gap-3 rounded-xl bg-brand-mint-soft/75 p-3.5 text-xs leading-relaxed text-teal-950 transition-colors duration-300 dark:bg-teal-950/40 dark:text-slate-200 sm:text-sm"
+                  className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-indigo-50/40 p-3.5 text-xs leading-relaxed text-[var(--text)] transition-colors duration-300 dark:bg-white/5 sm:text-sm"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-brand-teal shadow-sm dark:bg-slate-800 dark:text-teal-300">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-sm dark:bg-indigo-500/20 dark:text-cyan-300">
                     <ActiveIcon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="font-semibold text-brand-teal-dark dark:text-teal-300">
+                    <p className="font-bold text-indigo-700 dark:text-cyan-300">
                       {item.category}
                     </p>
-                    <p className="mt-0.5">{item.tip}</p>
+                    <p className="mt-0.5 text-[var(--muted)]">{item.tip}</p>
                   </div>
                 </div>
               ))
             ) : (
-              <div className="flex items-start gap-3 rounded-xl bg-brand-mint-soft/75 p-3.5 text-xs leading-relaxed text-teal-950 transition-colors duration-300 dark:bg-teal-950/40 dark:text-slate-200 sm:text-sm">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-brand-teal shadow-sm dark:bg-slate-800 dark:text-teal-300">
+              <div className="flex items-start gap-3 rounded-2xl border border-[var(--border)] bg-indigo-50/40 p-3.5 text-xs leading-relaxed text-[var(--text)] transition-colors duration-300 dark:bg-white/5 sm:text-sm">
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white text-indigo-600 shadow-sm dark:bg-indigo-500/20 dark:text-cyan-300">
                   <ActiveIcon className="h-4 w-4" aria-hidden="true" />
                 </span>
-                <p>{FALLBACK_TIPS[activeTab]}</p>
+                <p className="text-[var(--muted)]">{FALLBACK_TIPS[activeTab]}</p>
               </div>
             )}
           </motion.div>
         </AnimatePresence>
       </div>
-    </div>
+    </Card>
   );
 });
 

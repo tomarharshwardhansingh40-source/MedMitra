@@ -17,7 +17,7 @@ export default function ScrollProgressBar() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX }}
-      className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-1 origin-left bg-gradient-to-r from-brand-teal via-brand-emerald to-brand-violet dark:from-brand-neon-teal dark:via-emerald-400 dark:to-brand-violet-light"
+      className="brand-gradient pointer-events-none fixed left-0 right-0 top-0 z-50 h-1 origin-left"
     />
   );
 }

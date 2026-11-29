@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, Globe2, Lock, Sparkles, Stethoscope } from 'lucide-react';
 import MagneticButton from './ui/MagneticButton';
+import Button from './ui/Button';
 import GradientText from './ui/GradientText';
 import TiltCard from './ui/TiltCard';
 
@@ -142,9 +143,9 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
             />
             <defs>
               <linearGradient id="ecg-gradient" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#0d9488" />
-                <stop offset="0.5" stopColor="#10b981" />
-                <stop offset="1" stopColor="#7c3aed" />
+                <stop stopColor="#4f46e5" />
+                <stop offset="0.55" stopColor="#7c3aed" />
+                <stop offset="1" stopColor="#06b6d4" />
               </linearGradient>
             </defs>
           </svg>
@@ -154,9 +155,9 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.08 }}
-          className="glass-card relative z-10 mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-brand-teal-dark shadow-sm dark:text-brand-neon-teal sm:text-sm"
+          className="aurora-card relative z-10 mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-indigo-700 backdrop-blur-sm dark:text-cyan-300 sm:text-sm"
         >
-          <span className="h-2 w-2 rounded-full bg-brand-emerald dark:bg-brand-neon-teal" />
+          <span className="h-2 w-2 rounded-full bg-indigo-600 dark:bg-cyan-400" />
           AI Medical Report Explainer
         </motion.div>
 
@@ -164,7 +165,7 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="relative z-10 mx-auto max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl md:text-[3.4rem] md:leading-[1.15]"
+          className="relative z-10 mx-auto max-w-3xl text-3xl font-extrabold leading-tight tracking-tight text-[var(--text)] sm:text-5xl md:text-[3.4rem] md:leading-[1.15]"
         >
           {HEADLINE_WORDS.map((word, index) => {
             const isHighlight = word === '30' || word === 'seconds.';
@@ -185,7 +186,7 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 240, damping: 24, delay: 0.35 }}
-          className="relative z-10 mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg"
+          className="relative z-10 mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-[var(--muted)] sm:text-lg"
         >
           Turn confusing lab numbers into clear, caring explanations in plain language — plus
           smart questions to ask your doctor.
@@ -200,22 +201,17 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           <MagneticButton
             type="button"
             onClick={handleScrollToUpload}
-            className="group rounded-2xl bg-gradient-to-r from-brand-teal to-brand-emerald px-7 py-4 text-base font-semibold text-white shadow-soft transition-colors hover:from-brand-teal-dark hover:to-emerald-600 dark:shadow-glow-teal"
+            className="brand-gradient group rounded-2xl px-7 py-4 text-base font-semibold text-white shadow-soft transition-all hover:brightness-110 dark:shadow-glow-indigo"
           >
             <span>Upload Your Report</span>
             <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
           </MagneticButton>
 
           {onTrySample && (
-            <MagneticButton
-              type="button"
-              onClick={onTrySample}
-              shine={false}
-              className="glass-card rounded-2xl px-5 py-4 text-sm font-semibold text-brand-teal-dark shadow-card transition-colors hover:bg-white/90 dark:text-brand-neon-teal dark:hover:bg-white/10 sm:text-base"
-            >
-              <Sparkles className="h-4 w-4 text-brand-violet dark:text-brand-violet-light" aria-hidden="true" />
+            <Button variant="secondary" size="lg" onClick={onTrySample}>
+              <Sparkles className="h-4 w-4 text-violet-600 dark:text-cyan-400" aria-hidden="true" />
               <span>Try sample report</span>
-            </MagneticButton>
+            </Button>
           )}
         </motion.div>
 
@@ -228,8 +224,8 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           {TRUST_CHIPS.map(({ label, icon: Icon }) => (
             <motion.div key={label} variants={chipVariants}>
               <TiltCard maxTilt={3} className="px-4 py-2">
-                <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-mint text-brand-teal-dark dark:bg-teal-500/20 dark:text-brand-neon-teal">
+                <div className="inline-flex items-center gap-2 text-xs font-medium text-[var(--text)] sm:text-sm">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
                     <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                   </span>
                   <span>{label}</span>

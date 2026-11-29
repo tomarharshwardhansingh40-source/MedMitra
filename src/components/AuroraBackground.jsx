@@ -22,7 +22,7 @@ export default function AuroraBackground() {
     >
       <div className="aurora-grid absolute inset-0" />
 
-      {/* Max 2 infinite background animations, paused when tab is hidden */}
+      {/* Max 2 infinite background animations: Indigo + Cyan/Violet */}
       <motion.div
         animate={
           shouldAnimate
@@ -30,7 +30,7 @@ export default function AuroraBackground() {
             : undefined
         }
         transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute -left-28 -top-24 h-80 w-80 rounded-full bg-teal-300/35 blur-3xl dark:bg-teal-500/15 sm:h-[26rem] sm:w-[26rem]"
+        className="absolute -left-28 -top-24 h-80 w-80 rounded-full bg-indigo-400/25 blur-3xl dark:bg-indigo-500/20 sm:h-[26rem] sm:w-[26rem]"
       />
 
       <motion.div
@@ -40,7 +40,7 @@ export default function AuroraBackground() {
             : undefined
         }
         transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-        className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-violet-300/25 blur-3xl dark:bg-violet-500/15 sm:h-[24rem] sm:w-[24rem]"
+        className="absolute -right-24 top-1/3 h-80 w-80 rounded-full bg-cyan-400/25 blur-3xl dark:bg-cyan-500/18 sm:h-[24rem] sm:w-[24rem]"
       />
     </div>
   );

@@ -57,16 +57,16 @@ export default function RangeBar({ value, referenceRange, status }) {
 
   return (
     <div className="mt-3">
-      <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+      <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[var(--muted)]">
         <span>Ref: {referenceRange || 'Standard'}</span>
         <span>{status}</span>
       </div>
 
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
         <div className="flex h-full w-full opacity-55">
-          <div className="h-full w-1/4 bg-amber-200/80 dark:bg-amber-700/50" />
-          <div className="h-full w-1/2 bg-green-200/90 dark:bg-green-700/50" />
-          <div className="h-full w-1/4 bg-amber-200/80 dark:bg-amber-700/50" />
+          <div className="h-full w-1/4 bg-amber-300/80 dark:bg-amber-600/50" />
+          <div className="h-full w-1/2 bg-green-300/90 dark:bg-green-600/50" />
+          <div className="h-full w-1/4 bg-amber-300/80 dark:bg-amber-600/50" />
         </div>
 
         <motion.div
@@ -78,7 +78,7 @@ export default function RangeBar({ value, referenceRange, status }) {
           className="pointer-events-none absolute inset-y-0 left-0 flex items-center justify-end"
         >
           <span
-            className={`h-3.5 w-3.5 translate-x-1/2 rounded-full border-2 border-white shadow-sm ring-2 dark:border-slate-800 ${markerColor}`}
+            className={`h-3.5 w-3.5 translate-x-1/2 rounded-full border-2 border-white shadow-sm ring-2 dark:border-[#0a0a1f] ${markerColor}`}
           />
         </motion.div>
       </div>

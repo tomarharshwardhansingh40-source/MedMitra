@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Activity, Contrast, Moon, ShieldCheck, Sun, Type } from 'lucide-react';
-import MagneticButton from './ui/MagneticButton';
+import Button from './ui/Button';
 
 export default function Navbar({
   darkMode,
@@ -26,7 +26,7 @@ export default function Navbar({
       initial={{ opacity: 0, y: -18 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ type: 'spring', stiffness: 260, damping: 22 }}
-      className="sticky top-0 z-30 border-b border-teal-100/80 bg-white/80 backdrop-blur-md transition-colors duration-300 dark:border-white/10 dark:bg-[#06141b]/80"
+      className="sticky top-0 z-30 border-b border-[var(--border)] bg-white/80 backdrop-blur-md transition-colors duration-300 dark:bg-[#0a0a1f]/80"
     >
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
         <a href="#top" className="flex items-center gap-2.5">
@@ -34,22 +34,21 @@ export default function Navbar({
             initial={prefersReducedMotion ? false : { y: -22, scale: 0.8, opacity: 0 }}
             animate={{ y: 0, scale: 1, opacity: 1 }}
             transition={{ type: 'spring', stiffness: 360, damping: 20, delay: 0.05 }}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-teal to-brand-emerald text-white shadow-sm dark:shadow-glow-teal"
+            className="brand-gradient flex h-9 w-9 items-center justify-center rounded-xl text-white shadow-soft"
           >
             <Activity className="h-5 w-5" aria-hidden="true" />
           </motion.span>
-          <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white sm:text-xl">
-            Report<span className="text-brand-teal dark:text-brand-neon-teal">Saathi</span>
+          <span className="text-lg font-extrabold tracking-tight text-[var(--text)] sm:text-xl">
+            Report<span className="text-indigo-600 dark:text-cyan-400">Saathi</span>
           </span>
         </a>
 
         <div className="flex items-center gap-1.5 sm:gap-2.5">
-          <span className="hidden items-center gap-1.5 rounded-full bg-brand-mint-soft px-3 py-1 text-xs font-medium text-teal-800 dark:border dark:border-white/10 dark:bg-white/5 dark:text-brand-neon-teal lg:inline-flex">
-            <ShieldCheck className="h-3.5 w-3.5 text-brand-teal dark:text-brand-neon-teal" aria-hidden="true" />
+          <span className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] bg-indigo-50/70 px-3 py-1 text-xs font-semibold text-indigo-700 dark:bg-white/5 dark:text-cyan-300 lg:inline-flex">
+            <ShieldCheck className="h-3.5 w-3.5 text-indigo-600 dark:text-cyan-400" aria-hidden="true" />
             Private &amp; Instant
           </span>
 
-          {/* Accessibility: Large text toggle */}
           <button
             type="button"
             onClick={onToggleLargeText}
@@ -58,15 +57,14 @@ export default function Navbar({
             title="Large text"
             className={`flex h-9 items-center gap-1 rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
               largeText
-                ? 'border-brand-teal bg-brand-teal text-white dark:border-brand-neon-teal dark:bg-brand-neon-teal dark:text-slate-950'
-                : 'border-slate-200 bg-white/80 text-slate-700 hover:bg-brand-mint-soft dark:border-white/15 dark:bg-white/5 dark:text-slate-200'
+                ? 'brand-gradient border-transparent text-white'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-indigo-300 dark:hover:border-cyan-400/50'
             }`}
           >
             <Type className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">A+</span>
           </button>
 
-          {/* Accessibility: High contrast toggle */}
           <button
             type="button"
             onClick={onToggleHighContrast}
@@ -75,21 +73,20 @@ export default function Navbar({
             title="High contrast"
             className={`flex h-9 items-center gap-1 rounded-xl border px-2.5 text-xs font-semibold transition-colors ${
               highContrast
-                ? 'border-brand-teal bg-brand-teal text-white dark:border-brand-neon-teal dark:bg-brand-neon-teal dark:text-slate-950'
-                : 'border-slate-200 bg-white/80 text-slate-700 hover:bg-brand-mint-soft dark:border-white/15 dark:bg-white/5 dark:text-slate-200'
+                ? 'brand-gradient border-transparent text-white'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text)] hover:border-indigo-300 dark:hover:border-cyan-400/50'
             }`}
           >
             <Contrast className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden md:inline">Contrast</span>
           </button>
 
-          {/* Dark mode toggle */}
           <motion.button
             type="button"
             onClick={onToggleDarkMode}
             whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
             aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white/80 text-slate-700 transition-colors duration-300 hover:border-teal-200 hover:bg-brand-mint-soft dark:border-white/15 dark:bg-white/5 dark:text-amber-300 dark:hover:bg-white/10"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] transition-colors duration-300 hover:border-indigo-300 dark:text-amber-300 dark:hover:border-cyan-400/50"
           >
             <AnimatePresence mode="wait" initial={false}>
               {darkMode ? (
@@ -116,14 +113,9 @@ export default function Navbar({
             </AnimatePresence>
           </motion.button>
 
-          <MagneticButton
-            type="button"
-            onClick={handleScroll}
-            shine={false}
-            className="rounded-xl bg-brand-teal px-3 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-teal-dark dark:bg-brand-neon-teal dark:text-slate-950 dark:hover:bg-teal-300 sm:px-4 sm:text-sm"
-          >
+          <Button size="sm" onClick={handleScroll}>
             Explain Report
-          </MagneticButton>
+          </Button>
         </div>
       </div>
     </motion.header>

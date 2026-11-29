@@ -12,6 +12,7 @@ import UploadCard from './components/UploadCard';
 import ScanLoader from './components/ScanLoader';
 import ResultSkeletons from './components/ResultSkeletons';
 import SectionReveal from './components/ui/SectionReveal';
+import { auroraToastOptions } from './components/ui/toastConfig';
 import Footer from './components/Footer';
 import DisclaimerBar from './components/DisclaimerBar';
 import { useAnalyze } from './hooks/useAnalyze';
@@ -40,11 +41,27 @@ export default function App() {
   const [activeFile, setActiveFile] = useState(null);
   const [previousAnalysis, setPreviousAnalysis] = useState(null);
   const [language, setLanguage] = useState('English');
-  const [darkMode, setDarkMode] = useState(false);
+
+  // Respect system preference, remembered in memory only
+  const [darkMode, setDarkMode] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+  const [manualThemeOverride, setManualThemeOverride] = useState(false);
   const [largeText, setLargeText] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
 
-  // Warm serverless function once on app load
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e) => {
+      if (!manualThemeOverride) setDarkMode(e.matches);
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [manualThemeOverride]);
+
   useEffect(() => {
     warmServer();
   }, []);
@@ -115,7 +132,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className={rootClassName}>
-        <div className="app-shell relative flex min-h-screen flex-col text-slate-900 transition-colors duration-300 dark:text-slate-100">
+        <div className="app-shell relative flex min-h-screen flex-col transition-colors duration-300">
           <AuroraBackground />
           <ScrollProgressBar />
           <CursorSpotlight />
@@ -126,18 +143,14 @@ export default function App() {
             onTrySample={handleTrySample}
           />
 
-          <Toaster
-            position="top-center"
-            toastOptions={{
-              duration: 3000,
-              className:
-                'rounded-2xl border border-teal-100 bg-white/95 font-sans text-sm text-slate-900 shadow-card dark:border-white/15 dark:bg-slate-900 dark:text-white',
-            }}
-          />
+          <Toaster position="top-center" toastOptions={auroraToastOptions} />
 
           <Navbar
             darkMode={darkMode}
-            onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+            onToggleDarkMode={() => {
+              setManualThemeOverride(true);
+              setDarkMode((prev) => !prev);
+            }}
             largeText={largeText}
             onToggleLargeText={() => setLargeText((prev) => !prev)}
             highContrast={highContrast}

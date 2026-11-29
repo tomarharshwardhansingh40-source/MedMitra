@@ -25,10 +25,12 @@ export default function StatsDonut({ donutData, showPadding }) {
         </Pie>
         <Tooltip
           contentStyle={{
-            borderRadius: '12px',
-            border: '1px solid #ccfbf1',
+            borderRadius: '14px',
+            border: '1px solid var(--border)',
+            background: 'var(--surface)',
+            color: 'var(--text)',
             fontSize: '12px',
-            fontFamily: 'Poppins, sans-serif',
+            fontFamily: '"Plus Jakarta Sans", sans-serif',
           }}
         />
       </PieChart>

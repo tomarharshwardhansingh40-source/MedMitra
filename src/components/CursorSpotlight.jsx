@@ -33,7 +33,7 @@ export default function CursorSpotlight() {
         '--spot-y': '-500px',
         transform: 'translate3d(var(--spot-x), var(--spot-y), 0)',
       }}
-      className="pointer-events-none fixed left-0 top-0 z-10 hidden h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,rgba(13,148,136,0.1)_0%,rgba(124,58,237,0.04)_42%,transparent_70%)] opacity-80 will-change-transform dark:bg-[radial-gradient(circle,rgba(45,212,191,0.11)_0%,rgba(167,139,250,0.05)_45%,transparent_70%)] md:block"
+      className="pointer-events-none fixed left-0 top-0 z-10 hidden h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,rgba(79,70,229,0.1)_0%,rgba(6,182,212,0.05)_42%,transparent_70%)] opacity-80 will-change-transform dark:bg-[radial-gradient(circle,rgba(79,70,229,0.16)_0%,rgba(6,182,212,0.08)_45%,transparent_70%)] md:block"
     />
   );
 }

@@ -73,7 +73,7 @@ export default function GlossaryText({ text = '', glossary = [] }) {
               type="button"
               onClick={() => setActiveKey(isOpen ? null : seg.key)}
               aria-expanded={isOpen}
-              className="border-b-2 border-dotted border-brand-teal font-medium text-brand-teal-dark decoration-brand-teal underline-offset-4 transition-colors hover:text-brand-violet dark:border-brand-neon-teal dark:text-brand-neon-teal"
+              className="border-b-2 border-dotted border-indigo-500 font-semibold text-indigo-700 underline-offset-4 transition-colors hover:text-pink-600 dark:border-cyan-400 dark:text-cyan-300 dark:hover:text-pink-400"
             >
               {seg.part}
             </button>
@@ -86,12 +86,12 @@ export default function GlossaryText({ text = '', glossary = [] }) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.96 }}
                   transition={{ duration: 0.16 }}
-                  className="absolute bottom-full left-1/2 z-40 mb-2 w-56 max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-xl border border-teal-200 bg-white p-3 text-left text-xs leading-relaxed text-slate-700 shadow-soft dark:border-white/15 dark:bg-slate-900 dark:text-slate-200 sm:w-64"
+                  className="absolute bottom-full left-1/2 z-40 mb-2 w-56 max-w-[calc(100vw-3rem)] -translate-x-1/2 rounded-2xl border border-[var(--border)] bg-white p-3 text-left text-xs leading-relaxed text-[var(--text)] shadow-soft dark:bg-[#121231] sm:w-64"
                 >
-                  <span className="block font-bold capitalize text-brand-teal-dark dark:text-brand-neon-teal">
+                  <span className="block font-bold capitalize text-indigo-600 dark:text-cyan-300">
                     {seg.entry.term}
                   </span>
-                  <span className="mt-1 block">{seg.entry.meaning}</span>
+                  <span className="mt-1 block text-[var(--muted)]">{seg.entry.meaning}</span>
                 </motion.span>
               )}
             </AnimatePresence>

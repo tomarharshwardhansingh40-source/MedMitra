@@ -110,9 +110,8 @@ function buildLocalComparison(oldAnalysis, newAnalysis) {
         : worsenedCount > improvedCount
           ? 'Worsened'
           : 'Similar',
-    summary: `Compared ${changes.length} tests: ${improvedCount} improved, ${worsenedCount} worsened, and ${
-      changes.length - improvedCount - worsenedCount
-    } stayed stable.`,
+    summary: `Compared ${changes.length} tests: ${improvedCount} improved, ${worsenedCount} worsened, and ${changes.length - improvedCount - worsenedCount
+      } stayed stable.`,
     changes,
     isMock: true,
   };

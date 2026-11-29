@@ -76,8 +76,8 @@ export default function ReadAloudButton({
       aria-pressed={speaking}
       className={`no-print inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
         speaking
-          ? 'bg-brand-teal text-white shadow-sm'
-          : 'border border-teal-200 bg-brand-mint-soft text-brand-teal-dark hover:bg-brand-mint dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
+          ? 'brand-gradient text-white shadow-sm'
+          : 'border border-[var(--border)] bg-indigo-50/60 text-indigo-700 hover:bg-indigo-100/70 dark:bg-white/5 dark:text-cyan-300 dark:hover:bg-white/10'
       }`}
     >
       {speaking ? (

@@ -26,7 +26,7 @@ export default function EmptyIllustration({ variant = 'empty', title, subtitle }
           className={
             isError
               ? 'fill-red-50 stroke-red-200 dark:fill-red-950/40 dark:stroke-red-800'
-              : 'fill-brand-mint-soft stroke-teal-200 dark:fill-teal-950/40 dark:stroke-teal-800'
+              : 'fill-indigo-50 stroke-indigo-200 dark:fill-indigo-950/40 dark:stroke-indigo-700'
           }
           strokeWidth="2"
         />
@@ -36,20 +36,20 @@ export default function EmptyIllustration({ variant = 'empty', title, subtitle }
           width="36"
           height="46"
           rx="6"
-          className="fill-white stroke-slate-300 dark:fill-slate-800 dark:stroke-slate-600"
+          className="fill-white stroke-slate-300 dark:fill-[#131336] dark:stroke-white/20"
           strokeWidth="2"
         />
         {isError ? (
           <path
             d="M48 39v12m0 6h.01"
-            stroke="#dc2626"
+            stroke="#ef4444"
             strokeWidth="3.5"
             strokeLinecap="round"
           />
         ) : (
           <path
             d="M38 42h20M38 50h14M38 58h10"
-            stroke="#0d9488"
+            stroke="#4f46e5"
             strokeWidth="3"
             strokeLinecap="round"
           />
@@ -57,14 +57,10 @@ export default function EmptyIllustration({ variant = 'empty', title, subtitle }
       </motion.svg>
 
       {title && (
-        <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
-          {title}
-        </p>
+        <p className="mt-3 text-sm font-semibold text-[var(--text)]">{title}</p>
       )}
       {subtitle && (
-        <p className="mt-1 max-w-sm text-xs text-slate-500 dark:text-slate-400">
-          {subtitle}
-        </p>
+        <p className="mt-1 max-w-sm text-xs text-[var(--muted)]">{subtitle}</p>
       )}
     </motion.div>
   );

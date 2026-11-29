@@ -9,16 +9,19 @@ import {
   Minus,
   UploadCloud,
 } from 'lucide-react';
+import Card from './ui/Card';
+import Button from './ui/Button';
+import Badge from './ui/Badge';
 import { analyzeReport, compareReports } from '../lib/api';
 import { blobToBase64, downscaleImageToJpeg } from '../lib/imageUtils';
 
 const OUTCOME_STYLE = {
   improved:
-    'border-green-200 bg-green-50/90 text-status-normal dark:border-green-800/60 dark:bg-green-950/35 dark:text-green-300',
+    'border-green-200 bg-status-normal-bg text-status-normal dark:border-green-800/60 dark:text-green-300',
   worsened:
-    'border-red-200 bg-red-50/90 text-status-critical dark:border-red-800/60 dark:bg-red-950/35 dark:text-red-300',
+    'border-red-200 bg-status-critical-bg text-status-critical dark:border-red-800/60 dark:text-red-300',
   unchanged:
-    'border-slate-200 bg-slate-50 text-slate-600 dark:border-white/10 dark:bg-white/5 dark:text-slate-300',
+    'border-[var(--border)] bg-slate-50 text-[var(--muted)] dark:bg-white/5',
 };
 
 export default function CompareReports({ currentAnalysis, previousAnalysis, language }) {
@@ -76,30 +79,30 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
   };
 
   return (
-    <div className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6">
+    <Card>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-brand-neon-teal">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/20 dark:text-cyan-300">
             <GitCompare className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
-            <h3 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
+            <h3 className="text-base font-extrabold text-[var(--text)] sm:text-lg">
               Compare Reports
             </h3>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-[var(--muted)]">
               See what improved or changed since a previous report
             </p>
           </div>
         </div>
 
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={() => setOpen((prev) => !prev)}
           aria-expanded={open}
-          className="rounded-xl border border-teal-200 bg-brand-mint-soft px-3.5 py-2 text-xs font-semibold text-brand-teal-dark transition-colors hover:bg-brand-mint dark:border-white/15 dark:bg-white/5 dark:text-brand-neon-teal"
         >
           {open ? 'Hide compare' : 'Compare with an older report'}
-        </button>
+        </Button>
       </div>
 
       <AnimatePresence>
@@ -109,10 +112,10 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="mt-4 space-y-4 border-t border-slate-200/70 pt-4 dark:border-white/10"
+            className="mt-4 space-y-4 border-t border-[var(--border)] pt-4"
           >
             <div className="flex flex-wrap items-center gap-3">
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-teal px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-teal-dark sm:text-sm">
+              <label className="brand-gradient inline-flex cursor-pointer items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:brightness-110 sm:text-sm">
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
@@ -129,25 +132,25 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
               </label>
 
               {previousAnalysis && (
-                <button
-                  type="button"
+                <Button
+                  variant="secondary"
+                  size="sm"
                   disabled={loading}
                   onClick={() => runComparison(previousAnalysis)}
-                  className="rounded-xl border border-teal-200 bg-white/80 px-4 py-2.5 text-xs font-semibold text-brand-teal-dark transition-colors hover:bg-brand-mint-soft dark:border-white/15 dark:bg-white/5 dark:text-brand-neon-teal sm:text-sm"
                 >
                   Use previous report in this session
-                </button>
+                </Button>
               )}
             </div>
 
             {comparison && (
               <div className="space-y-3">
                 {(comparison.summary || comparison.trendSummary) && (
-                  <div className="rounded-xl bg-brand-mint-soft/80 p-3 text-xs font-medium text-teal-950 dark:bg-teal-950/40 dark:text-teal-100 sm:text-sm">
+                  <div className="rounded-2xl border border-[var(--border)] bg-indigo-50/50 p-3.5 text-xs font-medium text-[var(--text)] dark:bg-white/5 sm:text-sm">
                     {comparison.overallTrend && (
-                      <span className="mr-2 inline-block rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-brand-teal-dark dark:bg-slate-900/70 dark:text-brand-neon-teal">
+                      <Badge tone="brand" className="mr-2">
                         {comparison.overallTrend}
-                      </span>
+                      </Badge>
                     )}
                     <span>{comparison.summary || comparison.trendSummary}</span>
                   </div>
@@ -168,7 +171,7 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
                     return (
                       <div
                         key={`${item.name}-${idx}`}
-                        className={`flex items-center justify-between gap-3 rounded-xl border p-3 ${style}`}
+                        className={`flex items-center justify-between gap-3 rounded-2xl border p-3 ${style}`}
                       >
                         <div className="min-w-0">
                           <p className="truncate text-xs font-bold sm:text-sm">
@@ -183,7 +186,7 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
                           initial={prefersReducedMotion ? false : { scale: 0.6, opacity: 0 }}
                           animate={{ scale: 1, opacity: 1 }}
                           transition={{ type: 'spring', stiffness: 320, damping: 20, delay: idx * 0.04 }}
-                          className="flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-semibold capitalize dark:bg-slate-900/60"
+                          className="flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-1 text-[11px] font-semibold capitalize dark:bg-[#0a0a1f]/70"
                         >
                           <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>{verdict}</span>
@@ -197,6 +200,6 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </Card>
   );
 }

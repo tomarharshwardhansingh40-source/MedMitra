@@ -1,5 +1,6 @@
 import toast from 'react-hot-toast';
 import { MessageCircle, Printer, Share2 } from 'lucide-react';
+import Button from './ui/Button';
 
 export default function ShareActions({ reportType, overallStatus, patientSummary, healthScore }) {
   const buildPlainText = () => {
@@ -45,23 +46,15 @@ export default function ShareActions({ reportType, overallStatus, patientSummary
         <span>Share on WhatsApp</span>
       </a>
 
-      <button
-        type="button"
-        onClick={handleNativeShare}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white/85 px-3.5 py-2 text-xs font-semibold text-brand-teal-dark transition-colors hover:bg-brand-mint-soft dark:border-white/15 dark:bg-white/5 dark:text-brand-neon-teal"
-      >
+      <Button variant="secondary" size="sm" onClick={handleNativeShare}>
         <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Share</span>
-      </button>
+      </Button>
 
-      <button
-        type="button"
-        onClick={() => window.print()}
-        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white/85 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-white/15 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
-      >
+      <Button variant="ghost" size="sm" onClick={() => window.print()}>
         <Printer className="h-3.5 w-3.5" aria-hidden="true" />
         <span>Print</span>
-      </button>
+      </Button>
     </div>
   );
 }

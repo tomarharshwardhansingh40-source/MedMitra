@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { CheckCircle2, Clock, ShieldAlert, UtensilsCrossed } from 'lucide-react';
 
@@ -23,7 +23,7 @@ const chipItemVariants = {
   },
 };
 
-export default function DietPlanner({ dietPlan }) {
+const DietPlanner = memo(function DietPlanner({ dietPlan }) {
   const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState('Eat more');
 
@@ -205,4 +205,6 @@ export default function DietPlanner({ dietPlan }) {
       </div>
     </div>
   );
-}
+});
+
+export default DietPlanner;

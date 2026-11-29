@@ -10,20 +10,19 @@ export const ALLOWED_LANGUAGES = new Set([
   'Gujarati',
 ]);
 
-export const SYSTEM_INSTRUCTION =
-  "You explain medical reports to non-medical patients. Extract every value exactly as printed; never invent values. Compare each to the printed reference range (if absent, use standard adult ranges and say so). Write in the requested language using simple words, no jargon. NEVER diagnose, NEVER name medicines or dosages, NEVER say someone is definitely ill; use 'may indicate' and 'worth discussing with your doctor'. Set urgentFlag.isUrgent=true for critical values. If the file is not a medical report, set isMedicalReport=false. Always include a disclaimer that this is educational information, not medical advice. Also provide: healthScore (integer 0-100 rough wellness indicator, not a diagnosis), bodySystems (Heart, Liver, Kidney, Thyroid, Blood, Pancreas, Other with status Normal, Watch, or Attention), dietPlan (common Indian vegetarian-friendly foods, no supplements or medicines), followUpTests (general guidance only, no prescriptions), and glossary (up to 8 medical terms used in the output).";
+export const CORE_SYSTEM_INSTRUCTION =
+  "You explain medical reports to non-medical patients. Extract every value exactly as printed; never invent values. Compare each to the printed reference range (if absent, use standard adult ranges and say so). Write in the requested language using simple words, no jargon. Keep patientSummary to max 3 short sentences. Keep each parameter meaning to max 10 words. Put whatItMeansForYou ONLY for abnormal values (max 20 words); use empty string '' for Normal values. NEVER diagnose, NEVER name medicines or dosages, NEVER say someone is definitely ill; use 'may indicate' and 'worth discussing with your doctor'. Set urgentFlag.isUrgent=true for critical values. Return exactly 5 short one-line questionsForDoctor. If the file is not a medical report, set isMedicalReport=false. Always include a short disclaimer.";
 
-export const REPORT_RESPONSE_SCHEMA = {
+export const CORE_REPORT_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     isMedicalReport: { type: Type.BOOLEAN },
     reportType: { type: Type.STRING },
-    healthScore: { type: Type.INTEGER },
-    patientSummary: { type: Type.STRING },
     overallStatus: {
       type: Type.STRING,
       enum: ['Mostly Normal', 'Needs Attention', 'Consult Doctor Soon'],
     },
+    patientSummary: { type: Type.STRING },
     parameters: {
       type: Type.ARRAY,
       items: {
@@ -51,6 +50,39 @@ export const REPORT_RESPONSE_SCHEMA = {
         ],
       },
     },
+    urgentFlag: {
+      type: Type.OBJECT,
+      properties: {
+        isUrgent: { type: Type.BOOLEAN },
+        reason: { type: Type.STRING },
+      },
+      required: ['isUrgent', 'reason'],
+    },
+    questionsForDoctor: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+    },
+    disclaimer: { type: Type.STRING },
+  },
+  required: [
+    'isMedicalReport',
+    'reportType',
+    'overallStatus',
+    'patientSummary',
+    'parameters',
+    'urgentFlag',
+    'questionsForDoctor',
+    'disclaimer',
+  ],
+};
+
+export const INSIGHTS_SYSTEM_INSTRUCTION =
+  'Based ONLY on the provided core medical report JSON, generate concise patient-friendly insights in the requested language. Keep every string short. Do NOT diagnose or prescribe supplements or medicines. For dietPlan, suggest common Indian vegetarian-friendly foods. For followUpTests, give general non-prescriptive guidance only. For glossary, include at most 6 key medical terms.';
+
+export const INSIGHTS_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    healthScore: { type: Type.INTEGER },
     bodySystems: {
       type: Type.ARRAY,
       items: {
@@ -110,14 +142,6 @@ export const REPORT_RESPONSE_SCHEMA = {
         required: ['term', 'meaning'],
       },
     },
-    attentionPoints: {
-      type: Type.ARRAY,
-      items: { type: Type.STRING },
-    },
-    questionsForDoctor: {
-      type: Type.ARRAY,
-      items: { type: Type.STRING },
-    },
     lifestyleTips: {
       type: Type.ARRAY,
       items: {
@@ -132,32 +156,14 @@ export const REPORT_RESPONSE_SCHEMA = {
         required: ['category', 'tip'],
       },
     },
-    urgentFlag: {
-      type: Type.OBJECT,
-      properties: {
-        isUrgent: { type: Type.BOOLEAN },
-        reason: { type: Type.STRING },
-      },
-      required: ['isUrgent', 'reason'],
-    },
-    disclaimer: { type: Type.STRING },
   },
   required: [
-    'isMedicalReport',
-    'reportType',
     'healthScore',
-    'patientSummary',
-    'overallStatus',
-    'parameters',
     'bodySystems',
     'dietPlan',
     'followUpTests',
     'glossary',
-    'attentionPoints',
-    'questionsForDoctor',
     'lifestyleTips',
-    'urgentFlag',
-    'disclaimer',
   ],
 };
 
@@ -209,6 +215,15 @@ export function getGeminiClient() {
 
 export function getGeminiModel() {
   return process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+}
+
+export function getFastConfig(model, extra = {}) {
+  const is25 = String(model || '').includes('2.5');
+  return {
+    temperature: 0.2,
+    thinkingConfig: is25 ? { thinkingBudget: 0 } : { thinkingLevel: 'MINIMAL' },
+    ...extra,
+  };
 }
 
 export function parseJsonDefensively(rawText) {

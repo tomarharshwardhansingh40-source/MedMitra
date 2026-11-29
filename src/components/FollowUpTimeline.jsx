@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CalendarClock } from 'lucide-react';
 
-export default function FollowUpTimeline({ followUpTests = [] }) {
+const FollowUpTimeline = memo(function FollowUpTimeline({ followUpTests = [] }) {
   const prefersReducedMotion = useReducedMotion();
 
   if (!Array.isArray(followUpTests) || followUpTests.length === 0) {
@@ -73,4 +74,6 @@ export default function FollowUpTimeline({ followUpTests = [] }) {
       </div>
     </div>
   );
-}
+});
+
+export default FollowUpTimeline;

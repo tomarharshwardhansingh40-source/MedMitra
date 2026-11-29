@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 const HOTSPOTS = [
@@ -48,7 +48,7 @@ const STATUS_DOT = {
   },
 };
 
-export default function BodySystemsMap({ bodySystems = [], activeSystem, onSelectSystem }) {
+const BodySystemsMap = memo(function BodySystemsMap({ bodySystems = [], activeSystem, onSelectSystem }) {
   const prefersReducedMotion = useReducedMotion();
   const [hoveredSystem, setHoveredSystem] = useState(null);
 
@@ -227,4 +227,6 @@ export default function BodySystemsMap({ bodySystems = [], activeSystem, onSelec
       </div>
     </div>
   );
-}
+});
+
+export default BodySystemsMap;

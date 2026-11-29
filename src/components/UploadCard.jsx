@@ -1,16 +1,17 @@
 import { useCallback, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import imageCompression from 'browser-image-compression';
 import toast from 'react-hot-toast';
 import {
   FileText,
   Loader2,
   Lock,
+  RotateCcw,
   Sparkles,
   UploadCloud,
   X,
 } from 'lucide-react';
 import EmptyIllustration from './ui/EmptyIllustration';
+import { blobToBase64, downscaleImageToJpeg } from '../lib/imageUtils';
 
 const LANGUAGES = [
   'English',
@@ -22,21 +23,8 @@ const LANGUAGES = [
   'Gujarati',
 ];
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
-const MAX_IMAGE_MB = 3;
+const WARN_PDF_BYTES = 3 * 1024 * 1024;
 const MAX_PDF_BYTES = 4 * 1024 * 1024;
-
-function readFileAsBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : '';
-      const base64 = result.includes(',') ? result.split(',')[1] : result;
-      resolve(base64);
-    };
-    reader.onerror = () => reject(new Error('Failed to read file'));
-    reader.readAsDataURL(file);
-  });
-}
 
 function formatBytes(bytes) {
   if (!bytes) return '0 KB';
@@ -47,6 +35,7 @@ function formatBytes(bytes) {
 export default function UploadCard({
   onAnalyze,
   onTrySample,
+  onRetry,
   loading,
   error,
   language,
@@ -88,43 +77,41 @@ export default function UploadCard({
       return;
     }
 
+    if (isPdf && rawFile.size > WARN_PDF_BYTES) {
+      toast('Large PDF (>3 MB) may take a little longer to analyze.', {
+        icon: '⚠️',
+      });
+    }
+
     setPreparingFile(true);
     try {
-      let finalFile = rawFile;
-      const mimeType = isPdf
-        ? 'application/pdf'
-        : rawFile.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
-
-      if (!isPdf) {
-        finalFile = await imageCompression(rawFile, {
-          maxSizeMB: 2.8,
-          maxWidthOrHeight: 2048,
-          useWebWorker: true,
+      if (isPdf) {
+        const fileBase64 = await blobToBase64(rawFile);
+        setSelectedFile((prev) => {
+          if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+          return {
+            name: rawFile.name,
+            size: rawFile.size,
+            mimeType: 'application/pdf',
+            isPdf: true,
+            previewUrl: null,
+            fileBase64,
+          };
         });
-
-        if (finalFile.size > MAX_IMAGE_MB * 1024 * 1024) {
-          finalFile = await imageCompression(finalFile, {
-            maxSizeMB: 2.2,
-            maxWidthOrHeight: 1600,
-            useWebWorker: true,
-          });
-        }
+      } else {
+        const optimized = await downscaleImageToJpeg(rawFile, 1600, 0.8);
+        setSelectedFile((prev) => {
+          if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+          return {
+            name: rawFile.name,
+            size: optimized.size,
+            mimeType: optimized.mimeType,
+            isPdf: false,
+            previewUrl: optimized.previewUrl,
+            fileBase64: optimized.fileBase64,
+          };
+        });
       }
-
-      const fileBase64 = await readFileAsBase64(finalFile);
-      const previewUrl = isPdf ? null : URL.createObjectURL(finalFile);
-
-      setSelectedFile((prev) => {
-        if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
-        return {
-          name: rawFile.name,
-          size: finalFile.size,
-          mimeType,
-          isPdf,
-          previewUrl,
-          fileBase64,
-        };
-      });
     } catch {
       toast.error('Could not process that file. Please try another.');
     } finally {
@@ -253,13 +240,13 @@ export default function UploadCard({
               <div>
                 <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 sm:text-base">
                   {preparingFile
-                    ? 'Optimizing your file...'
+                    ? 'Optimizing image...'
                     : isDragging
                       ? 'Drop your report right here'
                       : 'Drag & drop your report, or tap to browse'}
                 </p>
                 <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  Images compressed automatically under 3MB · PDFs up to 4MB
+                  Images auto-resized under 1MB · PDFs up to 3MB recommended (4MB max)
                 </p>
               </div>
             </motion.label>
@@ -289,7 +276,8 @@ export default function UploadCard({
                     {selectedFile.name}
                   </p>
                   <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                    {selectedFile.isPdf ? 'PDF Document' : 'Image'} · {formatBytes(selectedFile.size)}
+                    {selectedFile.isPdf ? 'PDF Document' : 'JPEG Optimized'} ·{' '}
+                    {formatBytes(selectedFile.size)}
                   </p>
                 </div>
               </div>
@@ -402,20 +390,30 @@ export default function UploadCard({
         </div>
       </div>
 
-      {/* Inline error message (e.g., 422 non-medical document) */}
+      {/* Inline error / timeout retry state */}
       <AnimatePresence>
         {error && (
           <motion.div
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="mt-4 rounded-2xl border border-red-200 bg-status-critical-bg/80 p-3 dark:border-red-900 dark:bg-red-950/60"
+            className="mt-4 rounded-2xl border border-red-200 bg-status-critical-bg/80 p-3 text-center dark:border-red-900 dark:bg-red-950/60"
           >
             <EmptyIllustration
               variant="error"
               title={error}
-              subtitle="Please upload a clear photo or PDF of a medical lab report, or try our sample report."
+              subtitle="Please ensure the report photo or PDF is clear, or tap retry."
             />
+            {onRetry && selectedFile && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="mb-2 inline-flex items-center gap-1.5 rounded-xl bg-brand-teal px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-brand-teal-dark"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Try again</span>
+              </button>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

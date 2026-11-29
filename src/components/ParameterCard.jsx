@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import RangeBar from './RangeBar';
@@ -12,7 +12,7 @@ const BADGE_CLASSES = {
     'bg-status-critical-bg text-status-critical dark:bg-red-900/50 dark:text-red-300',
 };
 
-export default function ParameterCard({ parameter }) {
+const ParameterCard = memo(function ParameterCard({ parameter }) {
   const prefersReducedMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
   const badgeClass = BADGE_CLASSES[parameter.status] || BADGE_CLASSES.Normal;
@@ -24,7 +24,7 @@ export default function ParameterCard({ parameter }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-      className="glass-card rounded-2xl p-4 shadow-card transition-colors duration-300 sm:p-5"
+      className="glass-card cv-auto rounded-2xl p-4 shadow-card transition-colors duration-300 sm:p-5"
     >
       <button
         type="button"
@@ -83,15 +83,19 @@ export default function ParameterCard({ parameter }) {
               </span>
               <span>{parameter.meaning}</span>
             </div>
-            <div className="rounded-xl bg-brand-mint-soft/75 p-3 text-teal-950 dark:bg-teal-950/40 dark:text-teal-100">
-              <span className="font-semibold text-brand-teal-dark dark:text-teal-300">
-                What it means for you:{' '}
-              </span>
-              <span>{parameter.whatItMeansForYou}</span>
-            </div>
+            {parameter.whatItMeansForYou && (
+              <div className="rounded-xl bg-brand-mint-soft/75 p-3 text-teal-950 dark:bg-teal-950/40 dark:text-teal-100">
+                <span className="font-semibold text-brand-teal-dark dark:text-teal-300">
+                  What it means for you:{' '}
+                </span>
+                <span>{parameter.whatItMeansForYou}</span>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
     </motion.div>
   );
-}
+});
+
+export default ParameterCard;

@@ -15,6 +15,7 @@ import SectionReveal from './components/ui/SectionReveal';
 import Footer from './components/Footer';
 import DisclaimerBar from './components/DisclaimerBar';
 import { useAnalyze } from './hooks/useAnalyze';
+import { warmServer } from './lib/api';
 
 const ResultsDashboard = lazy(() => import('./components/ResultsDashboard'));
 const ChatPanel = lazy(() => import('./components/ChatPanel'));
@@ -23,7 +24,18 @@ export default function App() {
   const prefersReducedMotion = useReducedMotion();
   const lenisRef = useRef(null);
 
-  const { analyze, loadSample, reset, loading, error, data, isMock } = useAnalyze();
+  const {
+    analyze,
+    retry,
+    loadSample,
+    reset,
+    loading,
+    insightsLoading,
+    stage,
+    error,
+    data,
+    isMock,
+  } = useAnalyze();
   const [welcomeOpen, setWelcomeOpen] = useState(true);
   const [activeFile, setActiveFile] = useState(null);
   const [previousAnalysis, setPreviousAnalysis] = useState(null);
@@ -31,6 +43,11 @@ export default function App() {
   const [darkMode, setDarkMode] = useState(false);
   const [largeText, setLargeText] = useState(false);
   const [highContrast, setHighContrast] = useState(false);
+
+  // Warm serverless function once on app load
+  useEffect(() => {
+    warmServer();
+  }, []);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -135,7 +152,7 @@ export default function App() {
               <section id="upload-section">
                 <AnimatePresence mode="wait">
                   {loading ? (
-                    <ScanLoader key="scan-loader" file={activeFile} />
+                    <ScanLoader key="scan-loader" file={activeFile} stage={stage} />
                   ) : data ? (
                     <Suspense key="results-suspense" fallback={<ResultSkeletons />}>
                       <ResultsDashboard
@@ -143,6 +160,7 @@ export default function App() {
                         data={data}
                         previousAnalysis={previousAnalysis}
                         isMock={isMock}
+                        insightsLoading={insightsLoading}
                         language={language}
                         onReset={handleReset}
                       />
@@ -152,6 +170,7 @@ export default function App() {
                       key="upload-card"
                       onAnalyze={handleAnalyze}
                       onTrySample={handleTrySample}
+                      onRetry={retry}
                       loading={loading}
                       error={error}
                       language={language}

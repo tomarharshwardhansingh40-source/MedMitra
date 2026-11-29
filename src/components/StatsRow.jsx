@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, memo, Suspense } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import AnimatedNumber from './ui/AnimatedNumber';
 import TiltCard from './ui/TiltCard';
@@ -36,7 +36,7 @@ const STAT_CONFIG = [
   },
 ];
 
-export default function StatsRow({ parameters = [] }) {
+const StatsRow = memo(function StatsRow({ parameters = [], disableTilt = false }) {
   const prefersReducedMotion = useReducedMotion();
 
   const counts = STAT_CONFIG.map((cfg) => ({
@@ -51,7 +51,7 @@ export default function StatsRow({ parameters = [] }) {
       : [{ key: 'Empty', label: 'No data', value: 1, color: '#e2e8f0' }];
 
   return (
-    <TiltCard maxTilt={2} className="p-5 sm:p-6">
+    <TiltCard maxTilt={2} disabled={disableTilt} className="p-5 sm:p-6">
       <div className="grid gap-4 sm:grid-cols-12 sm:items-center">
         <div className="grid grid-cols-2 gap-3 sm:col-span-8 sm:grid-cols-4">
           {counts.map((stat) => (
@@ -93,4 +93,6 @@ export default function StatsRow({ parameters = [] }) {
       </div>
     </TiltCard>
   );
-}
+});
+
+export default StatsRow;

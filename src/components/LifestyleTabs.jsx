@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Dumbbell, HeartHandshake, Moon, Utensils } from 'lucide-react';
 
@@ -33,7 +33,7 @@ function matchCategory(category = '') {
   return null;
 }
 
-export default function LifestyleTabs({ lifestyleTips = [] }) {
+const LifestyleTabs = memo(function LifestyleTabs({ lifestyleTips = [] }) {
   const [activeTab, setActiveTab] = useState('Diet');
 
   const tipsByTab = useMemo(() => {
@@ -146,4 +146,6 @@ export default function LifestyleTabs({ lifestyleTips = [] }) {
       </div>
     </div>
   );
-}
+});
+
+export default LifestyleTabs;

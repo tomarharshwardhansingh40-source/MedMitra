@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Check, ClipboardCopy, Download, Stethoscope } from 'lucide-react';
 
-export default function DoctorQuestions({
+const DoctorQuestions = memo(function DoctorQuestions({
   questions = [],
   reportType,
   overallStatus,
@@ -168,7 +168,7 @@ export default function DoctorQuestions({
         </div>
       </div>
 
-      <ol className="mt-4 space-y-2.5">
+      <ol className="cv-auto mt-4 space-y-2.5">
         {questions.map((question, idx) => (
           <li
             key={idx}
@@ -183,4 +183,6 @@ export default function DoctorQuestions({
       </ol>
     </div>
   );
-}
+});
+
+export default DoctorQuestions;

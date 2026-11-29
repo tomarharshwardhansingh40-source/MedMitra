@@ -3,6 +3,7 @@ import {
   ALLOWED_LANGUAGES,
   COMPARE_RESPONSE_SCHEMA,
   COMPARE_SYSTEM_INSTRUCTION,
+  getFastConfig,
   getGeminiClient,
   getGeminiModel,
   mapGeminiError,
@@ -35,19 +36,20 @@ router.post('/', async (req, res) => {
 
   try {
     const ai = getGeminiClient();
+    const model = getGeminiModel();
     const response = await ai.models.generateContent({
-      model: getGeminiModel(),
+      model,
       contents: [
         {
           role: 'user',
           parts: [{ text: prompt }],
         },
       ],
-      config: {
+      config: getFastConfig(model, {
         systemInstruction: COMPARE_SYSTEM_INSTRUCTION,
         responseMimeType: 'application/json',
         responseSchema: COMPARE_RESPONSE_SCHEMA,
-      },
+      }),
     });
 
     const parsed = parseJsonDefensively(response?.text);

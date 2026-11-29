@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, Globe2, Lock, Sparkles, Stethoscope } from 'lucide-react';
 import MagneticButton from './ui/MagneticButton';
@@ -60,6 +61,32 @@ const chipVariants = {
 
 export default function Hero({ onTrySample, onScrollToUpload }) {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef(null);
+  const [inView, setInView] = useState(true);
+  const [tabHidden, setTabHidden] = useState(
+    typeof document !== 'undefined' ? document.hidden : false
+  );
+
+  useEffect(() => {
+    const onVisChange = () => setTabHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisChange);
+
+    let observer;
+    if (typeof IntersectionObserver !== 'undefined' && sectionRef.current) {
+      observer = new IntersectionObserver(
+        ([entry]) => setInView(entry.isIntersecting),
+        { threshold: 0.05 }
+      );
+      observer.observe(sectionRef.current);
+    }
+
+    return () => {
+      document.removeEventListener('visibilitychange', onVisChange);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const ecgActive = !prefersReducedMotion && inView && !tabHidden;
 
   const handleScrollToUpload = () => {
     if (onScrollToUpload) {
@@ -71,11 +98,12 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
 
   return (
     <section
+      ref={sectionRef}
       id="top"
       className="relative overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-24"
     >
       <div className="relative mx-auto max-w-4xl text-center">
-        {/* Animated ECG / Heartbeat SVG line behind the headline */}
+        {/* Animated ECG / Heartbeat SVG line (pauses when off-screen or tab hidden) */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-1/2 -z-0 -translate-y-1/2 opacity-25 sm:opacity-35"
@@ -92,24 +120,24 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
-              initial={prefersReducedMotion ? { pathLength: 1, opacity: 0.8 } : { pathLength: 0, opacity: 0.3 }}
+              initial={ecgActive ? { pathLength: 0, opacity: 0.3 } : { pathLength: 1, opacity: 0.7 }}
               animate={
-                prefersReducedMotion
-                  ? { pathLength: 1, opacity: 0.8 }
-                  : {
+                ecgActive
+                  ? {
                       pathLength: [0, 1, 1],
                       opacity: [0.25, 0.9, 0.25],
                     }
+                  : { pathLength: 1, opacity: 0.7 }
               }
               transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : {
+                ecgActive
+                  ? {
                       duration: 3.4,
                       repeat: Infinity,
                       ease: 'easeInOut',
                       times: [0, 0.75, 1],
                     }
+                  : { duration: 0 }
               }
             />
             <defs>
@@ -132,7 +160,6 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           AI Medical Report Explainer
         </motion.div>
 
-        {/* Staggered word-by-word headline */}
         <motion.h1
           variants={containerVariants}
           initial="hidden"
@@ -164,7 +191,6 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           smart questions to ask your doctor.
         </motion.p>
 
-        {/* CTA Buttons */}
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -193,7 +219,6 @@ export default function Hero({ onTrySample, onScrollToUpload }) {
           )}
         </motion.div>
 
-        {/* Three trust chips fading up */}
         <motion.div
           variants={chipContainerVariants}
           initial="hidden"

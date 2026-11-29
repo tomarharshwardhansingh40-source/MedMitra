@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import imageCompression from 'browser-image-compression';
 import toast from 'react-hot-toast';
 import {
   ArrowDown,
@@ -11,18 +10,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { analyzeReport, compareReports } from '../lib/api';
-
-function readBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const str = typeof reader.result === 'string' ? reader.result : '';
-      resolve(str.includes(',') ? str.split(',')[1] : str);
-    };
-    reader.onerror = () => reject(new Error('Failed to read file'));
-    reader.readAsDataURL(file);
-  });
-}
+import { blobToBase64, downscaleImageToJpeg } from '../lib/imageUtils';
 
 const OUTCOME_STYLE = {
   improved:
@@ -68,16 +56,16 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
 
     setLoading(true);
     try {
-      let finalFile = rawFile;
-      if (!isPdf) {
-        finalFile = await imageCompression(rawFile, {
-          maxSizeMB: 2.8,
-          maxWidthOrHeight: 2048,
-          useWebWorker: true,
-        });
+      let fileBase64;
+      let mimeType;
+      if (isPdf) {
+        fileBase64 = await blobToBase64(rawFile);
+        mimeType = 'application/pdf';
+      } else {
+        const optimized = await downscaleImageToJpeg(rawFile, 1600, 0.8);
+        fileBase64 = optimized.fileBase64;
+        mimeType = optimized.mimeType;
       }
-      const fileBase64 = await readBase64(finalFile);
-      const mimeType = isPdf ? 'application/pdf' : rawFile.type || 'image/jpeg';
 
       const olderRes = await analyzeReport({ fileBase64, mimeType, language });
       await runComparison(olderRes.data);

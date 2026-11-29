@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import {
   ALLOWED_LANGUAGES,
+  getFastConfig,
   getGeminiClient,
   getGeminiModel,
   mapGeminiError,
@@ -32,17 +33,18 @@ router.post('/', async (req, res) => {
 
   try {
     const ai = getGeminiClient();
+    const model = getGeminiModel();
     const response = await ai.models.generateContent({
-      model: getGeminiModel(),
+      model,
       contents: [
         {
           role: 'user',
           parts: [{ text: prompt }],
         },
       ],
-      config: {
+      config: getFastConfig(model, {
         systemInstruction: CHAT_SYSTEM_INSTRUCTION,
-      },
+      }),
     });
 
     const answer = response?.text?.trim();

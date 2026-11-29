@@ -1,10 +1,25 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion';
 
-export default function TiltCard({ children, className = '', maxTilt = 4 }) {
+export default function TiltCard({
+  children,
+  className = '',
+  maxTilt = 4,
+  disabled = false,
+}) {
   const prefersReducedMotion = useReducedMotion();
   const cardRef = useRef(null);
   const [hovered, setHovered] = useState(false);
+  const [canTilt, setCanTilt] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion || disabled || typeof window === 'undefined') {
+      setCanTilt(false);
+      return;
+    }
+    const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    setCanTilt(isFinePointer);
+  }, [prefersReducedMotion, disabled]);
 
   const rawRotateX = useMotionValue(0);
   const rawRotateY = useMotionValue(0);
@@ -17,7 +32,7 @@ export default function TiltCard({ children, className = '', maxTilt = 4 }) {
   const glareY = useSpring(rawGlareY, { stiffness: 240, damping: 26 });
 
   const handleMouseMove = (e) => {
-    if (prefersReducedMotion || !cardRef.current) return;
+    if (!canTilt || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width;
     const py = (e.clientY - rect.top) / rect.height;
@@ -39,28 +54,27 @@ export default function TiltCard({ children, className = '', maxTilt = 4 }) {
   return (
     <motion.div
       ref={cardRef}
-      onMouseEnter={() => setHovered(true)}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={canTilt ? () => setHovered(true) : undefined}
+      onMouseMove={canTilt ? handleMouseMove : undefined}
+      onMouseLeave={canTilt ? handleMouseLeave : undefined}
       style={
-        prefersReducedMotion
-          ? undefined
-          : {
+        canTilt
+          ? {
               rotateX,
               rotateY,
               transformPerspective: 900,
             }
+          : undefined
       }
       className={`glass-card relative overflow-hidden rounded-2xl shadow-card transition-colors duration-300 ${className}`}
     >
-      {/* Subtle light reflection layer using transform + opacity only */}
-      {!prefersReducedMotion && (
+      {canTilt && (
         <motion.div
           aria-hidden="true"
           style={{ x: glareX, y: glareY }}
-          animate={{ opacity: hovered ? 0.45 : 0 }}
+          animate={{ opacity: hovered ? 0.42 : 0 }}
           transition={{ duration: 0.2 }}
-          className="pointer-events-none absolute -inset-1/2 bg-[radial-gradient(circle,rgba(255,255,255,0.35)_0%,transparent_55%)] dark:bg-[radial-gradient(circle,rgba(45,212,191,0.16)_0%,transparent_55%)]"
+          className="pointer-events-none absolute -inset-1/2 bg-[radial-gradient(circle,rgba(255,255,255,0.32)_0%,transparent_55%)] dark:bg-[radial-gradient(circle,rgba(45,212,191,0.16)_0%,transparent_55%)]"
         />
       )}
       <div className="relative z-10">{children}</div>

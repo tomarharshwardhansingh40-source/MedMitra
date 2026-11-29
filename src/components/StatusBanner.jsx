@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { AlertOctagon, AlertTriangle, CheckCircle2, PhoneCall, Siren } from 'lucide-react';
 
@@ -34,7 +35,7 @@ const STATUS_THEMES = {
   },
 };
 
-export default function StatusBanner({ overallStatus, reportType, urgentFlag }) {
+const StatusBanner = memo(function StatusBanner({ overallStatus, reportType, urgentFlag }) {
   const prefersReducedMotion = useReducedMotion();
   const theme = STATUS_THEMES[overallStatus] || STATUS_THEMES['Needs Attention'];
   const StatusIcon = theme.Icon;
@@ -127,4 +128,6 @@ export default function StatusBanner({ overallStatus, reportType, urgentFlag }) 
       </div>
     </div>
   );
-}
+});
+
+export default StatusBanner;

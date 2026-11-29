@@ -2,8 +2,8 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
-import { connectDB } from './lib/db.js';
 import analyzeRouter from './routes/analyze.js';
+import insightsRouter from './routes/insights.js';
 import chatRouter from './routes/chat.js';
 import compareRouter from './routes/compare.js';
 
@@ -31,11 +31,16 @@ app.use(
   })
 );
 
+// Lightweight health route before rate limiter / JSON parser
+app.get('/api/health', (req, res) => {
+  res.json({ ok: true });
+});
+
 app.use(express.json({ limit: '6mb' }));
 
 const limiter = rateLimit({
   windowMs: 60 * 1000,
-  max: 10,
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Too many requests, please try again in a minute.' },
@@ -43,21 +48,8 @@ const limiter = rateLimit({
 
 app.use('/api', limiter);
 
-// Ensure cached DB connection (skips gracefully if MONGODB_URI is unset or unreachable)
-app.use(async (req, res, next) => {
-  try {
-    await connectDB();
-  } catch {
-    // DB is optional for anonymous logging; never block API routes
-  }
-  next();
-});
-
-app.get('/api/health', (req, res) => {
-  res.json({ ok: true });
-});
-
 app.use('/api/analyze', analyzeRouter);
+app.use('/api/insights', insightsRouter);
 app.use('/api/chat', chatRouter);
 app.use('/api/compare', compareRouter);
 

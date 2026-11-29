@@ -55,6 +55,7 @@ export default function ResultsDashboard({
   data,
   previousAnalysis,
   isMock,
+  insightsLoading = false,
   language,
   onReset,
 }) {
@@ -64,6 +65,7 @@ export default function ResultsDashboard({
   const [activeCharIndex, setActiveCharIndex] = useState(null);
 
   const parameters = data?.parameters || [];
+  const disableTilt = parameters.length > 8;
 
   const computedHealthScore = useMemo(() => {
     if (typeof data?.healthScore === 'number') return data.healthScore;
@@ -111,7 +113,6 @@ export default function ResultsDashboard({
     });
   }, [parameters, filter, activeSystem]);
 
-  // Live word highlight during read-aloud
   const highlightedSummary = useMemo(() => {
     const text = data?.patientSummary || '';
     if (activeCharIndex === null || !text) return null;
@@ -139,7 +140,7 @@ export default function ResultsDashboard({
       animate="visible"
       className="space-y-6"
     >
-      {/* Top bar with demo indicator, share actions & reset */}
+      {/* Top bar */}
       <motion.div
         variants={sectionItem}
         className="flex flex-wrap items-center justify-between gap-3"
@@ -183,7 +184,7 @@ export default function ResultsDashboard({
         />
       </motion.div>
 
-      {/* 2. Summary Card + Glossary Tooltips + Read Aloud with Live Word Highlight */}
+      {/* 2. Summary Card + Glossary Tooltips + Read Aloud */}
       <motion.div
         variants={sectionItem}
         className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6"
@@ -210,10 +211,7 @@ export default function ResultsDashboard({
               <span>{highlightedSummary.after}</span>
             </>
           ) : (
-            <GlossaryText
-              text={data.patientSummary}
-              glossary={data.glossary}
-            />
+            <GlossaryText text={data.patientSummary} glossary={data.glossary} />
           )}
         </p>
 
@@ -232,23 +230,34 @@ export default function ResultsDashboard({
         )}
       </motion.div>
 
-      {/* 3. Stats Row + Donut */}
+      {/* 3. Stats Row + Lazy Donut */}
       <motion.div variants={sectionItem}>
-        <StatsRow parameters={parameters} />
+        <StatsRow parameters={parameters} disableTilt={disableTilt} />
       </motion.div>
 
-      {/* 4. Body Systems Map (optional; hides gracefully if absent) */}
-      {data.bodySystems?.length > 0 && (
-        <motion.div variants={sectionItem}>
-          <BodySystemsMap
-            bodySystems={data.bodySystems}
-            activeSystem={activeSystem}
-            onSelectSystem={setActiveSystem}
-          />
-        </motion.div>
+      {/* 4. Body Systems Map (skeleton while Stage 2 insights load) */}
+      {insightsLoading && !data.bodySystems ? (
+        <div className="glass-card space-y-3 rounded-2xl p-6">
+          <div className="skeleton-shimmer h-5 w-44 rounded-full" />
+          <div className="skeleton-shimmer h-40 w-full rounded-2xl" />
+        </div>
+      ) : (
+        data.bodySystems?.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <BodySystemsMap
+              bodySystems={data.bodySystems}
+              activeSystem={activeSystem}
+              onSelectSystem={setActiveSystem}
+            />
+          </motion.div>
+        )
       )}
 
-      {/* 5. Parameters Grid with Filter Tabs */}
+      {/* 5. Parameters Grid */}
       <motion.div variants={sectionItem} className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
@@ -321,25 +330,43 @@ export default function ResultsDashboard({
         )}
       </motion.div>
 
-      {/* 6. Smart Diet Planner + Follow-up Timeline */}
-      {(data.dietPlan || data.followUpTests?.length > 0) && (
-        <motion.div variants={sectionItem} className="grid gap-6 lg:grid-cols-12">
-          {data.dietPlan && (
-            <div className={data.followUpTests?.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}>
-              <DietPlanner dietPlan={data.dietPlan} />
-            </div>
-          )}
-          {data.followUpTests?.length > 0 && (
-            <div className={data.dietPlan ? 'lg:col-span-5' : 'lg:col-span-12'}>
-              <FollowUpTimeline followUpTests={data.followUpTests} />
-            </div>
-          )}
-        </motion.div>
+      {/* 6. Stage 2 Diet Planner & Follow-Up Timeline (shimmer while loading) */}
+      {insightsLoading && !data.dietPlan && !data.followUpTests ? (
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="glass-card space-y-3 rounded-2xl p-6 lg:col-span-7">
+            <div className="skeleton-shimmer h-5 w-40 rounded-full" />
+            <div className="skeleton-shimmer h-28 w-full rounded-xl" />
+          </div>
+          <div className="glass-card space-y-3 rounded-2xl p-6 lg:col-span-5">
+            <div className="skeleton-shimmer h-5 w-44 rounded-full" />
+            <div className="skeleton-shimmer h-28 w-full rounded-xl" />
+          </div>
+        </div>
+      ) : (
+        (data.dietPlan || data.followUpTests?.length > 0) && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+            className="grid gap-6 lg:grid-cols-12"
+          >
+            {data.dietPlan && (
+              <div className={data.followUpTests?.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}>
+                <DietPlanner dietPlan={data.dietPlan} />
+              </div>
+            )}
+            {data.followUpTests?.length > 0 && (
+              <div className={data.dietPlan ? 'lg:col-span-5' : 'lg:col-span-12'}>
+                <FollowUpTimeline followUpTests={data.followUpTests} />
+              </div>
+            )}
+          </motion.div>
+        )
       )}
 
       {/* 7. Doctor Questions + Lifestyle Tabs */}
       <motion.div variants={sectionItem} className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-7">
+        <div className={data.lifestyleTips?.length > 0 || insightsLoading ? 'lg:col-span-7' : 'lg:col-span-12'}>
           <DoctorQuestions
             questions={data.questionsForDoctor || []}
             reportType={data.reportType}
@@ -349,9 +376,18 @@ export default function ResultsDashboard({
             disclaimer={data.disclaimer}
           />
         </div>
-        <div className="lg:col-span-5">
-          <LifestyleTabs lifestyleTips={data.lifestyleTips || []} />
-        </div>
+        {(data.lifestyleTips?.length > 0 || insightsLoading) && (
+          <div className="lg:col-span-5">
+            {insightsLoading && !data.lifestyleTips ? (
+              <div className="glass-card space-y-3 rounded-2xl p-6">
+                <div className="skeleton-shimmer h-5 w-40 rounded-full" />
+                <div className="skeleton-shimmer h-28 w-full rounded-xl" />
+              </div>
+            ) : (
+              <LifestyleTabs lifestyleTips={data.lifestyleTips || []} />
+            )}
+          </div>
+        )}
       </motion.div>
 
       {/* 8. Compare Reports */}

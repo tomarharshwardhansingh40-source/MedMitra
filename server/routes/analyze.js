@@ -1,14 +1,15 @@
 import { Router } from 'express';
-import mongoose from 'mongoose';
+import { connectDB } from '../lib/db.js';
 import UsageLog from '../models/UsageLog.js';
 import {
   ALLOWED_LANGUAGES,
+  CORE_REPORT_SCHEMA,
+  CORE_SYSTEM_INSTRUCTION,
+  getFastConfig,
   getGeminiClient,
   getGeminiModel,
   mapGeminiError,
   parseJsonDefensively,
-  REPORT_RESPONSE_SCHEMA,
-  SYSTEM_INSTRUCTION,
 } from '../lib/gemini.js';
 
 const router = Router();
@@ -20,6 +21,26 @@ const ALLOWED_MIME_TYPES = new Set([
   'application/pdf',
 ]);
 const MAX_DECODED_BYTES = 4 * 1024 * 1024;
+
+function logUsageFireAndForget(parsed, language) {
+  const abnormalCount = Array.isArray(parsed.parameters)
+    ? parsed.parameters.filter((p) => p?.status && p.status !== 'Normal').length
+    : 0;
+
+  connectDB()
+    .then((conn) => {
+      if (!conn) return;
+      return UsageLog.create({
+        reportType: parsed.reportType || 'Unknown',
+        abnormalCount,
+        language,
+        createdAt: new Date(),
+      });
+    })
+    .catch(() => {
+      // Never block or fail response if DB is unavailable
+    });
+}
 
 router.post('/', async (req, res) => {
   const { fileBase64, mimeType, language = 'English', age, gender } = req.body || {};
@@ -60,8 +81,7 @@ router.post('/', async (req, res) => {
   const instruction = [
     `Analyze this uploaded document in ${targetLanguage}.`,
     patientContext ? `Patient context: ${patientContext}.` : null,
-    'Return exactly 5 practical questionsForDoctor.',
-    'Return lifestyleTips using categories from Diet, Exercise, Sleep, Habits.',
+    'Return ONLY the compact core fields: patientSummary (max 3 short sentences), parameters (meaning max 10 words; whatItMeansForYou max 20 words only if abnormal else empty string), urgentFlag, 5 short questionsForDoctor, disclaimer.',
     'If the document is not a medical or lab report, set isMedicalReport to false.',
   ]
     .filter(Boolean)
@@ -69,8 +89,9 @@ router.post('/', async (req, res) => {
 
   try {
     const ai = getGeminiClient();
+    const model = getGeminiModel();
     const response = await ai.models.generateContent({
-      model: getGeminiModel(),
+      model,
       contents: [
         {
           role: 'user',
@@ -80,11 +101,11 @@ router.post('/', async (req, res) => {
           ],
         },
       ],
-      config: {
-        systemInstruction: SYSTEM_INSTRUCTION,
+      config: getFastConfig(model, {
+        systemInstruction: CORE_SYSTEM_INSTRUCTION,
         responseMimeType: 'application/json',
-        responseSchema: REPORT_RESPONSE_SCHEMA,
-      },
+        responseSchema: CORE_REPORT_SCHEMA,
+      }),
     });
 
     const parsed = parseJsonDefensively(response?.text);
@@ -93,23 +114,7 @@ router.post('/', async (req, res) => {
       return res.status(422).json({ error: "This doesn't look like a medical report." });
     }
 
-    // Anonymous usage log (strictly metadata only; ignore DB failures silently)
-    if (mongoose.connection.readyState === 1) {
-      const abnormalCount = Array.isArray(parsed.parameters)
-        ? parsed.parameters.filter((p) => p?.status && p.status !== 'Normal').length
-        : 0;
-      try {
-        await UsageLog.create({
-          reportType: parsed.reportType || 'Unknown',
-          abnormalCount,
-          language: targetLanguage,
-          createdAt: new Date(),
-        });
-      } catch {
-        // Ignore DB logging errors silently
-      }
-    }
-
+    logUsageFireAndForget(parsed, targetLanguage);
     return res.json(parsed);
   } catch (err) {
     if (err instanceof SyntaxError || /Empty response from AI/i.test(err?.message)) {

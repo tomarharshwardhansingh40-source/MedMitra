@@ -1,0 +1,25 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-teal: #0d9488;
+  --color-teal-dark: #0f766e;
+  --color-mint: #ccfbf1;
+  --color-mint-soft: #f0fdfa;
+  --color-normal: #16a34a;
+  --color-attention: #d97706;
+  --color-critical: #dc2626;
+}
+
+@layer base {
+  html {
+    font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #f8fafc;
+    color: #0f172a;
+  }
+}

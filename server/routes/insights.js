@@ -1,9 +1,8 @@
 import { Router } from 'express';
 import {
   ALLOWED_LANGUAGES,
-  getFastConfig,
+  generateWithFlashFailover,
   getGeminiClient,
-  getGeminiModel,
   INSIGHTS_SCHEMA,
   INSIGHTS_SYSTEM_INSTRUCTION,
   mapGeminiError,
@@ -30,21 +29,20 @@ router.post('/', async (req, res) => {
 
   try {
     const ai = getGeminiClient();
-    const model = getGeminiModel();
-    const response = await ai.models.generateContent({
-      model,
-      contents: [
+    const response = await generateWithFlashFailover(
+      ai,
+      [
         {
           role: 'user',
           parts: [{ text: prompt }],
         },
       ],
-      config: getFastConfig(model, {
+      {
         systemInstruction: INSIGHTS_SYSTEM_INSTRUCTION,
         responseMimeType: 'application/json',
         responseSchema: INSIGHTS_SCHEMA,
-      }),
-    });
+      }
+    );
 
     const parsed = parseJsonDefensively(response?.text);
     return res.json(parsed);

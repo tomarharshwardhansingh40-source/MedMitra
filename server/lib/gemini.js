@@ -230,9 +230,50 @@ export function getFastConfig(model, extra = {}) {
   return {
     temperature: 0.2,
     thinkingConfig: is25 ? { thinkingBudget: 0 } : { thinkingLevel: 'MINIMAL' },
-    maxOutputTokens: 3200,
+    maxOutputTokens: 8192,
+    httpOptions: { timeout: 90000 },
     ...extra,
   };
+}
+
+export async function generateWithFlashFailover(ai, contents, extraConfig = {}) {
+  const primaryModel = getGeminiModel();
+  const candidates = Array.from(
+    new Set([
+      primaryModel,
+      'gemini-3.1-flash-lite',
+      'gemini-flash-lite-latest',
+      'gemini-3-flash-preview',
+    ])
+  );
+
+  let lastErr;
+  for (let i = 0; i < candidates.length; i += 1) {
+    const model = candidates[i];
+    try {
+      return await ai.models.generateContent({
+        model,
+        contents,
+        config: getFastConfig(model, extraConfig),
+      });
+    } catch (err) {
+      lastErr = err;
+      const msg = String(err?.message || '');
+      const status = err?.status || err?.statusCode;
+      const retriable =
+        err?.name === 'TimeoutError' ||
+        err?.name === 'AbortError' ||
+        status === 429 ||
+        status === 503 ||
+        /\b(429|503|504)\b|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|timeout|timed out/i.test(
+          msg
+        );
+      if (!retriable || i === candidates.length - 1) {
+        throw err;
+      }
+    }
+  }
+  throw lastErr;
 }
 
 export function parseJsonDefensively(rawText) {

@@ -5,9 +5,8 @@ import {
   ALLOWED_LANGUAGES,
   CORE_REPORT_SCHEMA,
   CORE_SYSTEM_INSTRUCTION,
-  getFastConfig,
+  generateWithFlashFailover,
   getGeminiClient,
-  getGeminiModel,
   mapGeminiError,
   parseJsonDefensively,
 } from '../lib/gemini.js';
@@ -81,7 +80,7 @@ router.post('/', async (req, res) => {
   const instruction = [
     `Analyze this uploaded document in ${targetLanguage}.`,
     patientContext ? `Patient context: ${patientContext}.` : null,
-    'Return ONLY the compact core fields: patientSummary (max 3 short sentences), parameters (meaning max 10 words; whatItMeansForYou max 20 words only if abnormal else empty string), urgentFlag, 5 short questionsForDoctor, disclaimer.',
+    'Return ONLY compact core fields: patientSummary (max 3 short sentences), up to 30 key parameters prioritizing abnormal values first (meaning max 8 words; whatItMeansForYou max 15 words only if abnormal else empty string), urgentFlag, 5 short questionsForDoctor, disclaimer.',
     'If the document is not a medical or lab report, set isMedicalReport to false.',
   ]
     .filter(Boolean)
@@ -89,7 +88,6 @@ router.post('/', async (req, res) => {
 
   try {
     const ai = getGeminiClient();
-    const primaryModel = getGeminiModel();
     const requestContents = [
       {
         role: 'user',
@@ -100,34 +98,11 @@ router.post('/', async (req, res) => {
       },
     ];
 
-    const callModel = (model) =>
-      ai.models.generateContent({
-        model,
-        contents: requestContents,
-        config: getFastConfig(model, {
-          systemInstruction: CORE_SYSTEM_INSTRUCTION,
-          responseMimeType: 'application/json',
-          responseSchema: CORE_REPORT_SCHEMA,
-          abortSignal: AbortSignal.timeout(22000),
-        }),
-      });
-
-    let response;
-    try {
-      response = await callModel(primaryModel);
-    } catch (firstErr) {
-      const fallbackModel = 'gemini-3.1-flash-lite';
-      const isTimeoutOrBusy =
-        firstErr?.name === 'TimeoutError' ||
-        firstErr?.name === 'AbortError' ||
-        firstErr?.status === 429 ||
-        firstErr?.status === 503;
-      if (isTimeoutOrBusy && primaryModel !== fallbackModel) {
-        response = await callModel(fallbackModel);
-      } else {
-        throw firstErr;
-      }
-    }
+    const response = await generateWithFlashFailover(ai, requestContents, {
+      systemInstruction: CORE_SYSTEM_INSTRUCTION,
+      responseMimeType: 'application/json',
+      responseSchema: CORE_REPORT_SCHEMA,
+    });
 
     const parsed = parseJsonDefensively(response?.text);
 

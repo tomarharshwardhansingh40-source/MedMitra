@@ -6,7 +6,7 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 45000,
+  timeout: 115000,
 });
 
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -125,7 +125,7 @@ export async function analyzeReport(payload, { onUploadProgress } = {}) {
 
   try {
     const response = await apiClient.post('/api/analyze', payload, {
-      timeout: 75000,
+      timeout: 115000,
       onUploadProgress,
     });
     return { data: response.data, isMock: false };
@@ -138,7 +138,7 @@ export async function analyzeReport(payload, { onUploadProgress } = {}) {
 
     if (error?.code === 'ECONNABORTED' || /timeout/i.test(error?.message || '')) {
       const timeoutError = new Error(
-        'Analysis timed out. Please try a clearer or smaller image.'
+        'Analysis timed out after 115 seconds. Please try a clearer image or smaller PDF.'
       );
       timeoutError.isTimeout = true;
       throw timeoutError;

@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { AlertOctagon, AlertTriangle, CheckCircle2, Siren } from 'lucide-react';
+import { AlertOctagon, AlertTriangle, CheckCircle2, PhoneCall, Siren } from 'lucide-react';
 
 const STATUS_THEMES = {
   'Mostly Normal': {
@@ -42,32 +42,54 @@ export default function StatusBanner({ overallStatus, reportType, urgentFlag }) 
   return (
     <div className="space-y-4">
       {urgentFlag?.isUrgent && (
-        <div className="relative overflow-hidden rounded-2xl border border-red-300 bg-red-50 p-4 shadow-card transition-colors duration-300 dark:border-red-800 dark:bg-red-950/50 sm:p-5">
+        <div
+          role="alert"
+          className="relative overflow-hidden rounded-2xl border border-red-300 bg-red-50 p-4 shadow-glow-critical transition-colors duration-300 dark:border-red-700 dark:bg-red-950/60 sm:p-5"
+        >
           {!prefersReducedMotion && (
             <motion.div
               aria-hidden="true"
               animate={{ opacity: [0.25, 0.6, 0.25], scale: [0.99, 1.01, 0.99] }}
-              transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+              transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
               className="pointer-events-none absolute inset-0 rounded-2xl bg-red-400/15"
             />
           )}
-          <div className="relative z-10 flex items-start gap-3.5">
-            <motion.div
-              initial={{ scale: 0, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 18 }}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-status-critical text-white shadow-sm"
-            >
-              <Siren className="h-5 w-5" aria-hidden="true" />
-            </motion.div>
-            <div>
-              <p className="text-sm font-bold text-red-900 dark:text-red-200 sm:text-base">
-                Prompt Medical Review Recommended
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-red-800 dark:text-red-300 sm:text-sm">
-                {urgentFlag.reason ||
-                  'One or more readings appear significantly outside typical ranges. Please contact a doctor promptly.'}
-              </p>
+          <div className="relative z-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3.5">
+              <motion.div
+                initial={{ scale: 0, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={{ type: 'spring', stiffness: 360, damping: 18 }}
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-status-critical text-white shadow-sm"
+              >
+                <Siren className="h-5 w-5" aria-hidden="true" />
+              </motion.div>
+              <div>
+                <p className="text-sm font-bold text-red-900 dark:text-red-200 sm:text-base">
+                  Urgent Medical Attention Suggested
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-red-800 dark:text-red-200 sm:text-sm">
+                  {urgentFlag.reason ||
+                    'One or more readings appear critically outside typical ranges. Seek prompt medical care.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="no-print flex flex-wrap gap-2">
+              <a
+                href="tel:108"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-status-critical px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-red-700"
+              >
+                <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Call 108 (ambulance)</span>
+              </a>
+              <a
+                href="tel:112"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-white px-3.5 py-2 text-xs font-semibold text-status-critical transition-colors hover:bg-red-100 dark:border-red-700 dark:bg-red-950 dark:text-red-200"
+              >
+                <PhoneCall className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Call 112</span>
+              </a>
             </div>
           </div>
         </div>

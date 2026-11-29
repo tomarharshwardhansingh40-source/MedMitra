@@ -3,7 +3,22 @@ import { motion, useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Volume2, VolumeX } from 'lucide-react';
 
-export default function ReadAloudButton({ text, language = 'English' }) {
+const SPEECH_LANG_MAP = {
+  English: 'en-IN',
+  Hinglish: 'en-IN',
+  Hindi: 'hi-IN',
+  Marathi: 'mr-IN',
+  Tamil: 'ta-IN',
+  Bengali: 'bn-IN',
+  Gujarati: 'gu-IN',
+};
+
+export default function ReadAloudButton({
+  text,
+  language = 'English',
+  onWordBoundary,
+  onEnd,
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [speaking, setSpeaking] = useState(false);
 
@@ -12,8 +27,9 @@ export default function ReadAloudButton({ text, language = 'English' }) {
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
+      onEnd?.();
     };
-  }, []);
+  }, [onEnd]);
 
   const handleToggle = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
@@ -24,6 +40,7 @@ export default function ReadAloudButton({ text, language = 'English' }) {
     if (speaking) {
       window.speechSynthesis.cancel();
       setSpeaking(false);
+      onEnd?.();
       return;
     }
 
@@ -31,11 +48,22 @@ export default function ReadAloudButton({ text, language = 'English' }) {
 
     window.speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = language === 'Hindi' ? 'hi-IN' : 'en-IN';
+    utterance.lang = SPEECH_LANG_MAP[language] || 'en-IN';
     utterance.rate = 0.96;
 
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
+    utterance.onboundary = (event) => {
+      if (event.name === 'word' && typeof event.charIndex === 'number') {
+        onWordBoundary?.(event.charIndex);
+      }
+    };
+    utterance.onend = () => {
+      setSpeaking(false);
+      onEnd?.();
+    };
+    utterance.onerror = () => {
+      setSpeaking(false);
+      onEnd?.();
+    };
 
     setSpeaking(true);
     window.speechSynthesis.speak(utterance);
@@ -46,7 +74,7 @@ export default function ReadAloudButton({ text, language = 'English' }) {
       type="button"
       onClick={handleToggle}
       aria-pressed={speaking}
-      className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+      className={`no-print inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
         speaking
           ? 'bg-brand-teal text-white shadow-sm'
           : 'border border-teal-200 bg-brand-mint-soft text-brand-teal-dark hover:bg-brand-mint dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300'
@@ -54,7 +82,6 @@ export default function ReadAloudButton({ text, language = 'English' }) {
     >
       {speaking ? (
         <>
-          {/* Animated sound-wave bars using scaleY transform only */}
           <span className="flex h-4 items-center gap-0.5" aria-hidden="true">
             {[0, 0.15, 0.3].map((delay, idx) => (
               <motion.span

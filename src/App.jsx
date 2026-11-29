@@ -24,8 +24,11 @@ export default function App() {
 
   const { analyze, loadSample, reset, loading, error, data, isMock } = useAnalyze();
   const [activeFile, setActiveFile] = useState(null);
+  const [previousAnalysis, setPreviousAnalysis] = useState(null);
   const [language, setLanguage] = useState('English');
   const [darkMode, setDarkMode] = useState(false);
+  const [largeText, setLargeText] = useState(false);
+  const [highContrast, setHighContrast] = useState(false);
 
   useEffect(() => {
     if (prefersReducedMotion) return;
@@ -62,25 +65,36 @@ export default function App() {
   }, []);
 
   const handleAnalyze = async ({ file, fileBase64, mimeType, language: lang, age, gender }) => {
+    if (data) setPreviousAnalysis(data);
     setActiveFile(file);
     setLanguage(lang);
     await analyze({ fileBase64, mimeType, language: lang, age, gender });
   };
 
   const handleTrySample = () => {
+    if (data) setPreviousAnalysis(data);
     setActiveFile(null);
     loadSample();
     scrollToUpload();
   };
 
   const handleReset = () => {
+    if (data) setPreviousAnalysis(data);
     setActiveFile(null);
     reset();
   };
 
+  const rootClassName = [
+    darkMode ? 'dark' : '',
+    largeText ? 'large-text' : '',
+    highContrast ? 'high-contrast' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
     <MotionConfig reducedMotion="user">
-      <div className={darkMode ? 'dark' : ''}>
+      <div className={rootClassName}>
         <div className="app-shell relative flex min-h-screen flex-col text-slate-900 transition-colors duration-300 dark:text-slate-100">
           <AuroraBackground />
           <ScrollProgressBar />
@@ -96,6 +110,10 @@ export default function App() {
           <Navbar
             darkMode={darkMode}
             onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+            largeText={largeText}
+            onToggleLargeText={() => setLargeText((prev) => !prev)}
+            highContrast={highContrast}
+            onToggleHighContrast={() => setHighContrast((prev) => !prev)}
             onScrollToUpload={scrollToUpload}
           />
 
@@ -112,6 +130,7 @@ export default function App() {
                       <ResultsDashboard
                         key="results-dashboard"
                         data={data}
+                        previousAnalysis={previousAnalysis}
                         isMock={isMock}
                         language={language}
                         onReset={handleReset}

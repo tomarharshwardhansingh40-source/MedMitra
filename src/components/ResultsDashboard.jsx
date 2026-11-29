@@ -8,6 +8,12 @@ import ParameterCard from './ParameterCard';
 import ReadAloudButton from './ReadAloudButton';
 import DoctorQuestions from './DoctorQuestions';
 import LifestyleTabs from './LifestyleTabs';
+import BodySystemsMap from './BodySystemsMap';
+import DietPlanner from './DietPlanner';
+import FollowUpTimeline from './FollowUpTimeline';
+import GlossaryText from './GlossaryText';
+import CompareReports from './CompareReports';
+import ShareActions from './ShareActions';
 
 const FILTER_TABS = ['All', 'Needs Attention', 'Normal'];
 
@@ -34,11 +40,37 @@ const sectionItem = {
   },
 };
 
-export default function ResultsDashboard({ data, isMock, language, onReset }) {
+function inferSystem(param) {
+  if (param.system) return param.system;
+  const n = (param.name || '').toLowerCase();
+  if (/cholesterol|ldl|hdl|triglyceride|cardiac|troponin|bnp/.test(n)) return 'Heart';
+  if (/alt|ast|sgot|sgpt|bilirubin|albumin|liver|alp/.test(n)) return 'Liver';
+  if (/creatinine|urea|bun|egfr|uric|kidney/.test(n)) return 'Kidney';
+  if (/tsh|t3|t4|thyroid/.test(n)) return 'Thyroid';
+  if (/glucose|sugar|hba1c|insulin|pancreas/.test(n)) return 'Pancreas';
+  return 'Blood';
+}
+
+export default function ResultsDashboard({
+  data,
+  previousAnalysis,
+  isMock,
+  language,
+  onReset,
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [filter, setFilter] = useState('All');
+  const [activeSystem, setActiveSystem] = useState(null);
+  const [activeCharIndex, setActiveCharIndex] = useState(null);
 
   const parameters = data?.parameters || [];
+
+  const computedHealthScore = useMemo(() => {
+    if (typeof data?.healthScore === 'number') return data.healthScore;
+    if (!parameters.length) return undefined;
+    const normalCount = parameters.filter((p) => p.status === 'Normal').length;
+    return Math.round((normalCount / parameters.length) * 100);
+  }, [data?.healthScore, parameters]);
 
   const allNormal = useMemo(
     () => parameters.length > 0 && parameters.every((p) => p.status === 'Normal'),
@@ -56,14 +88,42 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
   }, [allNormal, data, prefersReducedMotion]);
 
   const filteredParameters = useMemo(() => {
-    if (filter === 'Normal') {
-      return parameters.filter((p) => p.status === 'Normal');
+    return parameters.filter((p) => {
+      const matchesStatus =
+        filter === 'Normal'
+          ? p.status === 'Normal'
+          : filter === 'Needs Attention'
+            ? p.status !== 'Normal'
+            : true;
+
+      const matchesSystem = activeSystem
+        ? inferSystem(p).toLowerCase() === activeSystem.toLowerCase()
+        : true;
+
+      return matchesStatus && matchesSystem;
+    });
+  }, [parameters, filter, activeSystem]);
+
+  // Live word highlight during read-aloud
+  const highlightedSummary = useMemo(() => {
+    const text = data?.patientSummary || '';
+    if (activeCharIndex === null || !text) return null;
+    const before = text.slice(0, activeCharIndex);
+    const rest = text.slice(activeCharIndex);
+    const wordMatch = rest.match(/^(\S+)([\s\S]*)$/);
+    if (!wordMatch) return null;
+    return { before, word: wordMatch[1], after: wordMatch[2] };
+  }, [data?.patientSummary, activeCharIndex]);
+
+  const handleFilterKeyDown = (e, idx) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      setFilter(FILTER_TABS[(idx + 1) % FILTER_TABS.length]);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setFilter(FILTER_TABS[(idx - 1 + FILTER_TABS.length) % FILTER_TABS.length]);
     }
-    if (filter === 'Needs Attention') {
-      return parameters.filter((p) => p.status !== 'Normal');
-    }
-    return parameters;
-  }, [parameters, filter]);
+  };
 
   return (
     <motion.div
@@ -72,12 +132,12 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
       animate="visible"
       className="space-y-6"
     >
-      {/* Top bar with demo indicator + reset */}
+      {/* Top bar with demo indicator, share actions & reset */}
       <motion.div
         variants={sectionItem}
         className="flex flex-wrap items-center justify-between gap-3"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-mint px-3 py-1 text-xs font-semibold text-teal-900 dark:bg-teal-950 dark:text-teal-300">
             <Sparkles className="h-3.5 w-3.5 text-brand-teal dark:text-teal-400" aria-hidden="true" />
             Report Explained
@@ -89,17 +149,25 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3.5 py-2 text-xs font-semibold text-brand-teal-dark shadow-sm transition-colors hover:bg-brand-mint-soft dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700 sm:text-sm"
-        >
-          <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-          Analyze Another Report
-        </button>
+        <div className="no-print flex flex-wrap items-center gap-2">
+          <ShareActions
+            reportType={data.reportType}
+            overallStatus={data.overallStatus}
+            patientSummary={data.patientSummary}
+            healthScore={computedHealthScore}
+          />
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-3.5 py-2 text-xs font-semibold text-brand-teal-dark shadow-sm transition-colors hover:bg-brand-mint-soft dark:border-slate-700 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700 sm:text-sm"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Analyze Another
+          </button>
+        </div>
       </motion.div>
 
-      {/* 1. StatusBanner (+ urgentFlag card if urgent) */}
+      {/* 1. StatusBanner (+ Emergency Card if urgent) */}
       <motion.div variants={sectionItem}>
         <StatusBanner
           overallStatus={data.overallStatus}
@@ -108,7 +176,7 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
         />
       </motion.div>
 
-      {/* 2. Summary Card + Read Aloud */}
+      {/* 2. Summary Card + Glossary Tooltips + Read Aloud with Live Word Highlight */}
       <motion.div
         variants={sectionItem}
         className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6"
@@ -117,10 +185,29 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
           <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-teal-dark dark:text-teal-400">
             In Plain Words
           </h3>
-          <ReadAloudButton text={data.patientSummary} language={language} />
+          <ReadAloudButton
+            text={data.patientSummary}
+            language={language}
+            onWordBoundary={setActiveCharIndex}
+            onEnd={() => setActiveCharIndex(null)}
+          />
         </div>
+
         <p className="mt-3 text-sm leading-relaxed text-slate-700 dark:text-slate-200 sm:text-base">
-          {data.patientSummary}
+          {highlightedSummary ? (
+            <>
+              <span>{highlightedSummary.before}</span>
+              <mark className="rounded bg-brand-mint px-1 text-teal-950 dark:bg-brand-neon-teal dark:text-slate-950">
+                {highlightedSummary.word}
+              </mark>
+              <span>{highlightedSummary.after}</span>
+            </>
+          ) : (
+            <GlossaryText
+              text={data.patientSummary}
+              glossary={data.glossary}
+            />
+          )}
         </p>
 
         {data.attentionPoints?.length > 0 && (
@@ -138,26 +225,56 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
         )}
       </motion.div>
 
-      {/* 4. Count-up Stats Row + Recharts Donut */}
+      {/* 3. Stats Row + Donut */}
       <motion.div variants={sectionItem}>
         <StatsRow parameters={parameters} />
       </motion.div>
 
-      {/* 3. Parameters Grid with Filter Tabs */}
+      {/* 4. Body Systems Map (optional; hides gracefully if absent) */}
+      {data.bodySystems?.length > 0 && (
+        <motion.div variants={sectionItem}>
+          <BodySystemsMap
+            bodySystems={data.bodySystems}
+            activeSystem={activeSystem}
+            onSelectSystem={setActiveSystem}
+          />
+        </motion.div>
+      )}
+
+      {/* 5. Parameters Grid with Filter Tabs */}
       <motion.div variants={sectionItem} className="space-y-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
-            Test Breakdown
-          </h3>
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-lg font-bold text-slate-900 dark:text-white sm:text-xl">
+              Test Breakdown
+            </h3>
+            {activeSystem && (
+              <button
+                type="button"
+                onClick={() => setActiveSystem(null)}
+                className="rounded-full bg-brand-mint px-2.5 py-0.5 text-xs font-semibold text-brand-teal-dark dark:bg-teal-900/60 dark:text-brand-neon-teal"
+              >
+                {activeSystem} ×
+              </button>
+            )}
+          </div>
 
-          <div className="relative inline-grid grid-cols-3 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800">
-            {FILTER_TABS.map((tab) => {
+          <div
+            role="tablist"
+            aria-label="Filter test parameters"
+            className="no-print relative inline-grid grid-cols-3 rounded-2xl bg-slate-200/70 p-1 dark:bg-slate-800"
+          >
+            {FILTER_TABS.map((tab, idx) => {
               const active = filter === tab;
               return (
                 <button
                   key={tab}
+                  role="tab"
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   type="button"
                   onClick={() => setFilter(tab)}
+                  onKeyDown={(e) => handleFilterKeyDown(e, idx)}
                   className={`relative z-10 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     active
                       ? 'text-white'
@@ -187,13 +304,29 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
         </motion.div>
 
         {filteredParameters.length === 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+          <div className="glass-card rounded-2xl p-8 text-center text-sm text-slate-500 dark:text-slate-400">
             No parameters match this filter.
           </div>
         )}
       </motion.div>
 
-      {/* Part 4 Extras: Doctor Questions + Lifestyle Tabs */}
+      {/* 6. Smart Diet Planner + Follow-up Timeline */}
+      {(data.dietPlan || data.followUpTests?.length > 0) && (
+        <motion.div variants={sectionItem} className="grid gap-6 lg:grid-cols-12">
+          {data.dietPlan && (
+            <div className={data.followUpTests?.length > 0 ? 'lg:col-span-7' : 'lg:col-span-12'}>
+              <DietPlanner dietPlan={data.dietPlan} />
+            </div>
+          )}
+          {data.followUpTests?.length > 0 && (
+            <div className={data.dietPlan ? 'lg:col-span-5' : 'lg:col-span-12'}>
+              <FollowUpTimeline followUpTests={data.followUpTests} />
+            </div>
+          )}
+        </motion.div>
+      )}
+
+      {/* 7. Doctor Questions + Lifestyle Tabs */}
       <motion.div variants={sectionItem} className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <DoctorQuestions
@@ -201,12 +334,22 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
             reportType={data.reportType}
             overallStatus={data.overallStatus}
             patientSummary={data.patientSummary}
+            healthScore={computedHealthScore}
             disclaimer={data.disclaimer}
           />
         </div>
         <div className="lg:col-span-5">
           <LifestyleTabs lifestyleTips={data.lifestyleTips || []} />
         </div>
+      </motion.div>
+
+      {/* 8. Compare Reports */}
+      <motion.div variants={sectionItem} className="no-print">
+        <CompareReports
+          currentAnalysis={data}
+          previousAnalysis={previousAnalysis}
+          language={language}
+        />
       </motion.div>
     </motion.div>
   );

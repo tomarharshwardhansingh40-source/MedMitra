@@ -9,6 +9,7 @@ export default function DoctorQuestions({
   reportType,
   overallStatus,
   patientSummary,
+  healthScore,
   disclaimer,
 }) {
   const prefersReducedMotion = useReducedMotion();
@@ -45,7 +46,12 @@ export default function DoctorQuestions({
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(11);
       doc.setTextColor(71, 85, 105);
-      doc.text(`${reportType || 'Medical Report'}  |  Status: ${overallStatus || 'Reviewed'}`, margin, y);
+      const scoreText = typeof healthScore === 'number' ? `  |  Health Score: ${healthScore}/100` : '';
+      doc.text(
+        `${reportType || 'Medical Report'}  |  Status: ${overallStatus || 'Reviewed'}${scoreText}`,
+        margin,
+        y
+      );
 
       y += 26;
       doc.setFont('helvetica', 'bold');
@@ -102,7 +108,7 @@ export default function DoctorQuestions({
     <div className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-teal-300">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-brand-neon-teal">
             <Stethoscope className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
@@ -115,7 +121,7 @@ export default function DoctorQuestions({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="no-print flex flex-wrap items-center gap-2">
           <motion.button
             type="button"
             onClick={handleCopyAll}
@@ -166,9 +172,9 @@ export default function DoctorQuestions({
         {questions.map((question, idx) => (
           <li
             key={idx}
-            className="flex items-start gap-3 rounded-xl bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-700 transition-colors duration-300 dark:bg-slate-900/60 dark:text-slate-200 sm:text-sm"
+            className="flex items-start gap-3 rounded-xl bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-700 transition-colors duration-300 dark:bg-white/5 dark:text-slate-200 sm:text-sm"
           >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-mint text-xs font-bold text-brand-teal-dark dark:bg-teal-950 dark:text-teal-300">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-mint text-xs font-bold text-brand-teal-dark dark:bg-teal-950 dark:text-brand-neon-teal">
               {idx + 1}
             </span>
             <span>{question}</span>

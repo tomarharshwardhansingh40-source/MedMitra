@@ -61,14 +61,30 @@ export default function LifestyleTabs({ lifestyleTips = [] }) {
       </p>
 
       {/* Tabs with sliding underline (layoutId) */}
-      <div className="mt-4 flex gap-1 border-b border-slate-200 dark:border-slate-700">
-        {TABS.map(({ key, label, Icon }) => {
+      <div
+        role="tablist"
+        aria-label="Lifestyle tips"
+        className="mt-4 flex gap-1 border-b border-slate-200 dark:border-slate-700"
+      >
+        {TABS.map(({ key, label, Icon }, idx) => {
           const isActive = activeTab === key;
           return (
             <button
               key={key}
+              role="tab"
+              aria-selected={isActive}
+              tabIndex={isActive ? 0 : -1}
               type="button"
               onClick={() => setActiveTab(key)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowRight') {
+                  e.preventDefault();
+                  setActiveTab(TABS[(idx + 1) % TABS.length].key);
+                } else if (e.key === 'ArrowLeft') {
+                  e.preventDefault();
+                  setActiveTab(TABS[(idx - 1 + TABS.length) % TABS.length].key);
+                }
+              }}
               className={`relative flex flex-1 items-center justify-center gap-1.5 px-2 py-2.5 text-xs font-semibold transition-colors sm:text-sm ${
                 isActive
                   ? 'text-brand-teal dark:text-teal-300'

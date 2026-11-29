@@ -11,7 +11,15 @@ import {
   X,
 } from 'lucide-react';
 
-const LANGUAGES = ['English', 'Hindi', 'Hinglish'];
+const LANGUAGES = [
+  'English',
+  'Hindi',
+  'Hinglish',
+  'Marathi',
+  'Tamil',
+  'Bengali',
+  'Gujarati',
+];
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
 const MAX_IMAGE_MB = 3;
 const MAX_PDF_BYTES = 4 * 1024 * 1024;
@@ -301,19 +309,37 @@ export default function UploadCard({
 
       {/* Language pill toggle + optional age/gender */}
       <div className="mt-6 grid gap-4 sm:grid-cols-12 sm:items-end">
-        <div className="sm:col-span-6">
+        <div className="sm:col-span-7">
           <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             Explanation Language
           </label>
-          <div className="relative grid grid-cols-3 rounded-2xl bg-slate-100 p-1 transition-colors duration-300 dark:bg-slate-900">
-            {LANGUAGES.map((lang) => {
+          <div
+            role="tablist"
+            aria-label="Explanation language"
+            className="flex flex-wrap gap-1.5 rounded-2xl bg-slate-100 p-1.5 transition-colors duration-300 dark:bg-slate-900"
+          >
+            {LANGUAGES.map((lang, idx) => {
               const active = language === lang;
               return (
                 <button
                   key={lang}
+                  role="tab"
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
                   type="button"
                   onClick={() => onLanguageChange(lang)}
-                  className={`relative z-10 rounded-xl px-2 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowRight') {
+                      e.preventDefault();
+                      onLanguageChange(LANGUAGES[(idx + 1) % LANGUAGES.length]);
+                    } else if (e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      onLanguageChange(
+                        LANGUAGES[(idx - 1 + LANGUAGES.length) % LANGUAGES.length]
+                      );
+                    }
+                  }}
+                  className={`relative z-10 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                     active
                       ? 'text-white'
                       : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
@@ -333,7 +359,7 @@ export default function UploadCard({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:col-span-6">
+        <div className="grid grid-cols-2 gap-3 sm:col-span-5">
           <div>
             <label
               htmlFor="patient-age"

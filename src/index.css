@@ -34,6 +34,21 @@
   --dot-color: rgba(45, 212, 191, 0.14);
 }
 
+/* Accessibility modes (remembered in React state only) */
+.large-text {
+  font-size: 112.5%;
+}
+
+.high-contrast {
+  --surface-glass: rgba(255, 255, 255, 0.96);
+  --surface-border: rgba(15, 23, 42, 0.45);
+}
+
+.dark.high-contrast {
+  --surface-glass: rgba(6, 20, 27, 0.95);
+  --surface-border: rgba(255, 255, 255, 0.45);
+}
+
 @layer base {
   html {
     font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
@@ -52,14 +67,12 @@
     background: var(--bg-gradient);
   }
 
-  /* Polished focus ring for accessibility */
   :focus-visible {
     outline: 2px solid var(--color-teal);
     outline-offset: 2px;
     border-radius: 0.5rem;
   }
 
-  /* Custom thin scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -80,7 +93,6 @@
 }
 
 @layer components {
-  /* Glassmorphism card with thin gradient border (teal to violet) that brightens on hover */
   .glass-card {
     position: relative;
     background: var(--surface-glass);
@@ -129,7 +141,6 @@
     );
   }
 
-  /* Dotted grid overlay fading at edges */
   .aurora-grid {
     background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
     background-size: 24px 24px;
@@ -137,7 +148,6 @@
     -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
   }
 
-  /* Transform-only skeleton shimmer */
   .skeleton-shimmer {
     position: relative;
     overflow: hidden;
@@ -177,5 +187,32 @@
 @media (prefers-reduced-motion: reduce) {
   .skeleton-shimmer::after {
     animation: none;
+  }
+}
+
+/* Print-friendly stylesheet */
+@media print {
+  body,
+  .app-shell {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  header,
+  footer,
+  .no-print,
+  [role='note'][aria-label='Medical disclaimer'] {
+    display: none !important;
+  }
+
+  .glass-card {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .glass-card::before {
+    display: none !important;
   }
 }

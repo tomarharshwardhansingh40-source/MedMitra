@@ -1,8 +1,18 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { Check, ChevronDown, Copy, MessageCircle } from 'lucide-react';
 import RangeBar from './RangeBar';
+
+export function getParamAnchorId(name) {
+  return (
+    'param-' +
+    String(name || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '')
+  );
+}
 
 const DOT_COLOR = {
   Normal: 'bg-status-normal',
@@ -18,13 +28,25 @@ const STATUS_TEXT = {
   Critical: 'text-status-critical',
 };
 
-const ParameterCard = memo(function ParameterCard({ parameter, onAskAi }) {
+const ParameterCard = memo(function ParameterCard({
+  parameter,
+  onAskAi,
+  isHighlighted = false,
+  expandSignal = 0,
+}) {
   const prefersReducedMotion = useReducedMotion();
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (expandSignal > 0) {
+      setExpanded(true);
+    }
+  }, [expandSignal]);
+
   const dotClass = DOT_COLOR[parameter.status] || DOT_COLOR.Normal;
   const statusTextClass = STATUS_TEXT[parameter.status] || STATUS_TEXT.Normal;
+  const anchorId = getParamAnchorId(parameter.name);
 
   const handleCopy = async (e) => {
     e.stopPropagation();
@@ -42,7 +64,14 @@ const ParameterCard = memo(function ParameterCard({ parameter, onAskAi }) {
   };
 
   return (
-    <div className="cv-auto transition-colors">
+    <div
+      id={anchorId}
+      className={`cv-auto scroll-mt-24 rounded-lg transition-colors duration-300 ${
+        isHighlighted
+          ? 'bg-indigo-50/80 ring-1 ring-indigo-300 dark:bg-indigo-500/15 dark:ring-indigo-400/50'
+          : ''
+      }`}
+    >
       <button
         type="button"
         onClick={() => setExpanded((prev) => !prev)}

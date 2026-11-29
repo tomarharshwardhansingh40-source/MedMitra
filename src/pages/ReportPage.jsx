@@ -5,7 +5,7 @@ import ResultSkeletons from '../components/ResultSkeletons';
 import { useReport } from '../context/ReportContext';
 
 const ResultsDashboard = lazy(() => import('../components/ResultsDashboard'));
-const ChatPanel = lazy(() => import('../components/ChatPanel'));
+const SaathiAgent = lazy(() => import('../components/SaathiAgent'));
 
 export default function ReportPage() {
   const navigate = useNavigate();
@@ -15,6 +15,7 @@ export default function ReportPage() {
     isMock,
     insightsLoading,
     language,
+    desktopChatOpen,
     reset,
     loading,
   } = useReport();
@@ -40,21 +41,29 @@ export default function ReportPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[880px] px-4 py-8 sm:px-6 sm:py-12">
-      <Suspense fallback={<ResultSkeletons />}>
-        <ResultsDashboard
-          data={data}
-          previousAnalysis={previousAnalysis}
-          isMock={isMock}
-          insightsLoading={insightsLoading}
-          language={language}
-          onReset={handleAnalyzeAnother}
-        />
-      </Suspense>
+    <div
+      className={`mx-auto px-4 py-8 sm:px-6 sm:py-12 ${
+        desktopChatOpen ? 'max-w-[1300px]' : 'max-w-[880px]'
+      }`}
+    >
+      <div className="flex items-start gap-8">
+        <div className="min-w-0 flex-1">
+          <Suspense fallback={<ResultSkeletons />}>
+            <ResultsDashboard
+              data={data}
+              previousAnalysis={previousAnalysis}
+              isMock={isMock}
+              insightsLoading={insightsLoading}
+              language={language}
+              onReset={handleAnalyzeAnother}
+            />
+          </Suspense>
+        </div>
 
-      <Suspense fallback={null}>
-        <ChatPanel reportSummary={data.patientSummary} language={language} />
-      </Suspense>
+        <Suspense fallback={null}>
+          <SaathiAgent />
+        </Suspense>
+      </div>
     </div>
   );
 }

@@ -19,7 +19,12 @@ export function ReportProvider({ children }) {
 
   const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
+  const [desktopChatOpen, setDesktopChatOpen] = useState(true);
+  const [hasOpenedAgent, setHasOpenedAgent] = useState(false);
+  const [chatMessages, setChatMessages] = useState([]);
+  const [focusedParam, setFocusedParam] = useState(null);
   const [pendingQuestion, setPendingQuestion] = useState(null);
+  const focusTimerRef = useRef(null);
   const [darkMode, setDarkMode] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -98,6 +103,8 @@ export function ReportProvider({ children }) {
         setIsMock(Boolean(result.isMock));
         setLoading(false);
         setStage(null);
+        setChatMessages([]);
+        setFocusedParam(null);
 
         setHistory((prev) => [
           {
@@ -169,6 +176,8 @@ export function ReportProvider({ children }) {
     setActiveFile(null);
     setData(mockAnalysis);
     setIsMock(true);
+    setChatMessages([]);
+    setFocusedParam(null);
 
     setHistory((prev) => [
       {
@@ -191,6 +200,8 @@ export function ReportProvider({ children }) {
     setData(item.data);
     setIsMock(Boolean(item.isMock));
     if (item.language) setLanguage(item.language);
+    setChatMessages([]);
+    setFocusedParam(null);
   }, []);
 
   const clearHistory = useCallback(() => {
@@ -207,13 +218,34 @@ export function ReportProvider({ children }) {
     setStage(null);
     setActiveFile(null);
     setIsMock(false);
+    setChatMessages([]);
+    setFocusedParam(null);
+    setPendingQuestion(null);
+  }, []);
+
+  const markAgentOpened = useCallback(() => {
+    setHasOpenedAgent(true);
+  }, []);
+
+  const focusParameter = useCallback((paramName) => {
+    if (!paramName) return;
+    if (focusTimerRef.current) clearTimeout(focusTimerRef.current);
+    setFocusedParam({ name: paramName, ts: Date.now() });
+    focusTimerRef.current = setTimeout(() => {
+      setFocusedParam(null);
+    }, 2400);
   }, []);
 
   const askAboutParameter = useCallback((param) => {
     if (!param?.name) return;
-    const valPart = param.value ? ` (${param.value} ${param.unit || ''})`.trimEnd() : '';
-    setPendingQuestion(`Explain my ${param.name}${valPart} result and what I should ask my doctor.`);
+    const valStr = [param.value, param.unit].filter(Boolean).join(' ').trim();
+    const prompt = valStr
+      ? `Explain my ${param.name} result of ${valStr} in simple words`
+      : `Explain my ${param.name} result in simple words`;
+    setPendingQuestion(prompt);
+    setDesktopChatOpen(true);
     setChatOpen(true);
+    setHasOpenedAgent(true);
   }, []);
 
   const clearPendingQuestion = useCallback(() => {
@@ -240,6 +272,14 @@ export function ReportProvider({ children }) {
         setWelcomeOpen,
         chatOpen,
         setChatOpen,
+        desktopChatOpen,
+        setDesktopChatOpen,
+        hasOpenedAgent,
+        markAgentOpened,
+        chatMessages,
+        setChatMessages,
+        focusedParam,
+        focusParameter,
         pendingQuestion,
         askAboutParameter,
         clearPendingQuestion,

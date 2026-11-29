@@ -9,7 +9,7 @@ import Skeleton from './ui/Skeleton';
 import Tabs from './ui/Tabs';
 import StatusBanner from './StatusBanner';
 import StatsRow from './StatsRow';
-import ParameterCard from './ParameterCard';
+import ParameterCard, { getParamAnchorId } from './ParameterCard';
 import ReadAloudButton from './ReadAloudButton';
 import DoctorQuestions from './DoctorQuestions';
 import LifestyleTabs from './LifestyleTabs';
@@ -60,7 +60,7 @@ export default function ResultsDashboard({
   onReset,
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const { askAboutParameter } = useReport();
+  const { askAboutParameter, focusedParam } = useReport();
 
   const [filter, setFilter] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
@@ -131,6 +131,33 @@ export default function ResultsDashboard({
   const showNeedsSection = filter !== 'In range' && needsAttentionCount > 0;
   const showInRangeSection = filter !== 'Needs attention' && inRangeCount > 0;
   const inRangeExpanded = filter === 'In range' || showInRange || Boolean(searchQuery.trim());
+
+  useEffect(() => {
+    if (!focusedParam?.name) return;
+    const match = parameters.find(
+      (p) => (p.name || '').toLowerCase() === focusedParam.name.toLowerCase()
+    );
+    if (!match) return;
+
+    if (match.status === 'Normal') {
+      setShowInRange(true);
+    }
+    if (filter !== 'All') setFilter('All');
+    if (searchQuery) setSearchQuery('');
+    if (activeSystem) setActiveSystem(null);
+
+    const timer = setTimeout(() => {
+      const el = document.getElementById(getParamAnchorId(match.name));
+      if (el) {
+        el.scrollIntoView({
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          block: 'center',
+        });
+      }
+    }, 90);
+
+    return () => clearTimeout(timer);
+  }, [focusedParam, parameters, filter, searchQuery, activeSystem, prefersReducedMotion]);
 
   const highlightedSummary = useMemo(() => {
     const text = data?.patientSummary || '';
@@ -297,6 +324,8 @@ export default function ResultsDashboard({
                       key={param.name}
                       parameter={param}
                       onAskAi={askAboutParameter}
+                      isHighlighted={focusedParam?.name === param.name}
+                      expandSignal={focusedParam?.name === param.name ? focusedParam.ts : 0}
                     />
                   ))}
                 </div>
@@ -349,6 +378,8 @@ export default function ResultsDashboard({
                           key={param.name}
                           parameter={param}
                           onAskAi={askAboutParameter}
+                          isHighlighted={focusedParam?.name === param.name}
+                          expandSignal={focusedParam?.name === param.name ? focusedParam.ts : 0}
                         />
                       ))}
                     </div>

@@ -169,13 +169,101 @@ export async function fetchInsights({ coreAnalysis, language, isMock }) {
   }
 }
 
-export async function askReportQuestion({ question, reportSummary, language }) {
+export async function streamSaathiAgent({
+  question,
+  history = [],
+  report,
+  language = 'English',
+  signal,
+  onChunk,
+}) {
+  if (USE_MOCK || !API_BASE_URL) {
+    const firstAbn = report?.core?.parameters?.find(
+      (p) => p.status && p.status !== 'Normal'
+    );
+    const mockReply = firstAbn
+      ? `Based on your report, **${firstAbn.name}** is **${firstAbn.status}** (${firstAbn.value} ${firstAbn.unit || ''}).\n\n- ${firstAbn.whatItMeansForYou || firstAbn.meaning || 'Discuss this value with your doctor for context.'}\n- Ask your doctor if any follow-up test is needed.\n\n*Educational information, not medical advice.*`
+      : 'Your reviewed values are mostly within range. Maintain regular hydration, balanced home-cooked meals, and routine checkups.';
+    const words = mockReply.split(/(\s+)/);
+    let fullText = '';
+    for (const part of words) {
+      if (signal?.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
+      fullText += part;
+      onChunk?.(part, fullText);
+      await new Promise((r) => setTimeout(r, 18));
+    }
+    return fullText;
+  }
+
+  const response = await fetch(`${API_BASE_URL}/api/agent`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      question,
+      history: history.slice(-12),
+      report,
+      language,
+    }),
+    signal,
+  });
+
+  if (!response.ok) {
+    let errMsg = 'Could not reach Saathi right now.';
+    try {
+      const payload = await response.json();
+      if (payload?.error) errMsg = payload.error;
+    } catch {
+      // ignore non-JSON error
+    }
+    throw new Error(errMsg);
+  }
+
+  if (!response.body || typeof response.body.getReader !== 'function') {
+    const text = await response.text();
+    if (text) onChunk?.(text, text);
+    return text;
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let accumulated = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    const chunk = decoder.decode(value, { stream: true });
+    if (chunk) {
+      accumulated += chunk;
+      onChunk?.(chunk, accumulated);
+    }
+  }
+
+  const tail = decoder.decode();
+  if (tail) {
+    accumulated += tail;
+    onChunk?.(tail, accumulated);
+  }
+
+  return accumulated;
+}
+
+export async function askReportQuestion({
+  question,
+  history = [],
+  report,
+  reportSummary,
+  language,
+}) {
   if (!API_BASE_URL) {
     throw new Error('Chat service is unavailable without a backend URL.');
   }
 
   const response = await apiClient.post('/api/chat', {
     question,
+    history: history.slice(-12),
+    report,
     reportSummary,
     language,
   });

@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import { connectDB } from './lib/db.js';
+import analyzeRouter from './routes/analyze.js';
 
 const app = express();
 
@@ -53,6 +54,8 @@ app.use(async (req, res, next) => {
 app.get('/api/health', (req, res) => {
   res.json({ ok: true });
 });
+
+app.use('/api/analyze', analyzeRouter);
 
 // 404 handler
 app.use((req, res) => {

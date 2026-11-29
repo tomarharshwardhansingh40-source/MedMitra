@@ -1,4 +1,7 @@
 import 'dotenv/config';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import rateLimit from 'express-rate-limit';
@@ -12,7 +15,14 @@ const app = express();
 
 app.set('trust proxy', 1);
 
-const allowedOrigins = new Set(['http://localhost:5173']);
+const allowedOrigins = new Set([
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'http://localhost:8000',
+  'http://127.0.0.1:5173',
+  'http://127.0.0.1:5174',
+  'http://127.0.0.1:8000',
+]);
 if (process.env.CLIENT_URL) {
   process.env.CLIENT_URL.split(',')
     .map((origin) => origin.trim().replace(/\/+$/, ''))
@@ -21,14 +31,21 @@ if (process.env.CLIENT_URL) {
 }
 
 app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin || allowedOrigins.has(origin)) {
-        return callback(null, true);
+  cors((req, callback) => {
+    const origin = req.header('Origin');
+    const reqHost = req.get('host');
+    let isSameHost = false;
+    if (origin && reqHost) {
+      try {
+        isSameHost = new URL(origin).host === reqHost;
+      } catch {
+        // ignore invalid Origin header
       }
-      return callback(new Error('Not allowed by CORS'));
-    },
-    credentials: true,
+    }
+    if (!origin || isSameHost || allowedOrigins.has(origin)) {
+      return callback(null, { origin: true, credentials: true });
+    }
+    return callback(new Error('Not allowed by CORS'));
   })
 );
 
@@ -55,7 +72,22 @@ app.use('/api/agent', agentRouter);
 app.use('/api/chat', chatRouter);
 app.use('/api/compare', compareRouter);
 
-// 404 handler
+app.use('/api', (_req, res) => {
+  res.status(404).json({ error: 'Not found' });
+});
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const distDir = path.resolve(__dirname, '../dist');
+const distIndex = path.join(distDir, 'index.html');
+
+if (!process.env.VERCEL && fs.existsSync(distIndex)) {
+  app.use(express.static(distDir, { index: false }));
+  app.get('*', (_req, res) => {
+    res.sendFile(distIndex);
+  });
+}
+
+// 404 handler (when no built frontend is present)
 app.use((req, res) => {
   res.status(404).json({ error: 'Not found' });
 });

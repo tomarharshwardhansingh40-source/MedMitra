@@ -252,6 +252,10 @@ export function ReportProvider({ children }) {
     setPendingQuestion(null);
   }, []);
 
+  const clearError = useCallback(() => {
+    setError(null);
+  }, []);
+
   const previousAnalysis = history.length > 1 ? history[1].data : null;
 
   return (
@@ -267,6 +271,7 @@ export function ReportProvider({ children }) {
         insightsLoading,
         stage,
         error,
+        clearError,
         isMock,
         welcomeOpen,
         setWelcomeOpen,

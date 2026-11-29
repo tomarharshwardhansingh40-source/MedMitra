@@ -106,6 +106,7 @@ export default function ScanLoader({ file, stage = 'uploading' }) {
                 strokeWidth="5"
                 strokeLinecap="round"
                 strokeDasharray={RING_CIRC}
+                initial={{ strokeDashoffset: RING_CIRC }}
                 animate={{ strokeDashoffset: ringOffset }}
                 transition={{ duration: 0.45, ease: 'easeOut' }}
               />

@@ -222,7 +222,7 @@ export function getGeminiClient() {
 }
 
 export function getGeminiModel() {
-  return process.env.GEMINI_MODEL || 'gemini-3-flash-preview';
+  return process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 }
 
 export function getFastConfig(model, extra = {}) {
@@ -230,6 +230,7 @@ export function getFastConfig(model, extra = {}) {
   return {
     temperature: 0.2,
     thinkingConfig: is25 ? { thinkingBudget: 0 } : { thinkingLevel: 'MINIMAL' },
+    maxOutputTokens: 3200,
     ...extra,
   };
 }

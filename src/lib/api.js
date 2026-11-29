@@ -36,7 +36,7 @@ export function getMockInsights() {
 }
 
 export function warmServer() {
-  if (USE_MOCK || !API_BASE_URL) return;
+  if (USE_MOCK) return;
   apiClient.get('/api/health', { timeout: 10000 }).catch(() => {
     // Silent best-effort warmup
   });
@@ -118,14 +118,14 @@ function buildLocalComparison(oldAnalysis, newAnalysis) {
 }
 
 export async function analyzeReport(payload, { onUploadProgress } = {}) {
-  if (USE_MOCK || !API_BASE_URL) {
+  if (USE_MOCK) {
     await delay(900);
     return { data: getMockCore(), isMock: true };
   }
 
   try {
     const response = await apiClient.post('/api/analyze', payload, {
-      timeout: 45000,
+      timeout: 75000,
       onUploadProgress,
     });
     return { data: response.data, isMock: false };
@@ -138,7 +138,7 @@ export async function analyzeReport(payload, { onUploadProgress } = {}) {
 
     if (error?.code === 'ECONNABORTED' || /timeout/i.test(error?.message || '')) {
       const timeoutError = new Error(
-        'Analysis timed out after 45 seconds. Please try again.'
+        'Analysis timed out. Please try a clearer or smaller image.'
       );
       timeoutError.isTimeout = true;
       throw timeoutError;
@@ -151,7 +151,7 @@ export async function analyzeReport(payload, { onUploadProgress } = {}) {
 }
 
 export async function fetchInsights({ coreAnalysis, language, isMock }) {
-  if (isMock || USE_MOCK || !API_BASE_URL) {
+  if (isMock || USE_MOCK) {
     await delay(650);
     return getMockInsights();
   }
@@ -177,7 +177,7 @@ export async function streamSaathiAgent({
   signal,
   onChunk,
 }) {
-  if (USE_MOCK || !API_BASE_URL) {
+  if (USE_MOCK) {
     const firstAbn = report?.core?.parameters?.find(
       (p) => p.status && p.status !== 'Normal'
     );
@@ -256,10 +256,6 @@ export async function askReportQuestion({
   reportSummary,
   language,
 }) {
-  if (!API_BASE_URL) {
-    throw new Error('Chat service is unavailable without a backend URL.');
-  }
-
   const response = await apiClient.post('/api/chat', {
     question,
     history: history.slice(-12),
@@ -272,7 +268,7 @@ export async function askReportQuestion({
 }
 
 export async function compareReports({ oldAnalysis, newAnalysis, language }) {
-  if (USE_MOCK || !API_BASE_URL) {
+  if (USE_MOCK) {
     await delay(650);
     return buildLocalComparison(oldAnalysis, newAnalysis);
   }

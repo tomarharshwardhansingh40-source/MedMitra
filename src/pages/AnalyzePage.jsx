@@ -61,13 +61,21 @@ export default function AnalyzePage() {
     loading,
     stage,
     error,
+    clearError,
   } = useReport();
 
   const [step, setStep] = useState(1);
   const [direction, setDirection] = useState(1);
   const [isDragging, setIsDragging] = useState(false);
 
+  const canReachStep = (targetStep) => {
+    if (loading) return false;
+    if (targetStep === 1) return true;
+    return Boolean(selectedFile) && !preparingFile;
+  };
+
   const goToStep = (nextStep) => {
+    if (!canReachStep(nextStep)) return;
     setDirection(nextStep >= step ? 1 : -1);
     setStep(nextStep);
   };
@@ -77,12 +85,13 @@ export default function AnalyzePage() {
   const [gender, setGender] = useState('');
 
   const clearFile = useCallback(() => {
+    clearError();
     setSelectedFile((prev) => {
       if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
       return null;
     });
     if (fileInputRef.current) fileInputRef.current.value = '';
-  }, []);
+  }, [clearError]);
 
   const processFile = useCallback(async (rawFile) => {
     if (!rawFile) return;
@@ -108,6 +117,7 @@ export default function AnalyzePage() {
     }
 
     setPreparingFile(true);
+    clearError();
     try {
       if (isPdf) {
         const fileBase64 = await blobToBase64(rawFile);
@@ -123,7 +133,7 @@ export default function AnalyzePage() {
           };
         });
       } else {
-        const optimized = await downscaleImageToJpeg(rawFile, 1600, 0.8);
+        const optimized = await downscaleImageToJpeg(rawFile, 1024, 0.74);
         setSelectedFile((prev) => {
           if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
           return {
@@ -204,39 +214,47 @@ export default function AnalyzePage() {
         {WIZARD_STEPS.map((s) => {
           const isDone = step > s.num;
           const isCurrent = step === s.num;
+          const clickable = canReachStep(s.num);
           return (
-            <li
-              key={s.num}
-              className={`flex items-center gap-2 text-xs font-medium sm:text-sm ${
-                isCurrent
-                  ? 'font-bold text-indigo-600 dark:text-cyan-400'
-                  : isDone
-                    ? 'text-status-normal'
-                    : 'text-[var(--muted)]'
-              }`}
-            >
-              <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+            <li key={s.num}>
+              <button
+                type="button"
+                disabled={!clickable}
+                onClick={() => goToStep(s.num)}
+                aria-current={isCurrent ? 'step' : undefined}
+                className={`flex min-h-[44px] w-full items-center gap-2 rounded-xl px-1.5 py-1 text-left text-xs font-medium transition-colors sm:text-sm ${
                   isCurrent
-                    ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                    ? 'font-bold text-indigo-600 dark:text-cyan-400'
                     : isDone
-                      ? 'bg-status-normal text-white'
-                      : 'border border-[var(--border)] text-[var(--muted)]'
+                      ? 'text-status-normal hover:text-green-700 dark:hover:text-green-300'
+                      : clickable
+                        ? 'text-[var(--text)] hover:text-indigo-600 dark:hover:text-cyan-400'
+                        : 'cursor-not-allowed text-[var(--muted)] opacity-60'
                 }`}
               >
-                {isDone ? <Check className="h-3.5 w-3.5" /> : s.num}
-              </span>
-              <span className="truncate">{s.label}</span>
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    isCurrent
+                      ? 'bg-indigo-600 text-white dark:bg-indigo-500'
+                      : isDone
+                        ? 'bg-status-normal text-white'
+                        : 'border border-[var(--border)] text-[var(--muted)]'
+                  }`}
+                >
+                  {isDone ? <Check className="h-3.5 w-3.5" /> : s.num}
+                </span>
+                <span className="truncate">{s.label}</span>
+              </button>
             </li>
           );
         })}
       </ol>
 
       <div className="mt-8">
-        <AnimatePresence mode="wait">
-          {loading ? (
-            <ScanLoader key="wizard-loader" file={selectedFile} stage={stage} />
-          ) : (
+        {loading ? (
+          <ScanLoader key="wizard-loader" file={selectedFile} stage={stage} />
+        ) : (
+          <AnimatePresence mode="wait">
             <motion.div
               key={`wizard-step-${step}`}
               initial={
@@ -489,7 +507,11 @@ export default function AnalyzePage() {
                       <ArrowLeft className="h-4 w-4" />
                       <span>Back</span>
                     </Button>
-                    <Button size="lg" onClick={handleExplain}>
+                    <Button
+                      size="lg"
+                      disabled={!selectedFile || preparingFile || loading}
+                      onClick={handleExplain}
+                    >
                       <Sparkles className="h-4 w-4" />
                       <span>Explain my report</span>
                     </Button>
@@ -498,8 +520,8 @@ export default function AnalyzePage() {
               )}
               </Card>
             </motion.div>
-          )}
         </AnimatePresence>
+        )}
       </div>
     </div>
   );

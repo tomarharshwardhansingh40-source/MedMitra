@@ -89,24 +89,45 @@ router.post('/', async (req, res) => {
 
   try {
     const ai = getGeminiClient();
-    const model = getGeminiModel();
-    const response = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { inlineData: { mimeType, data: cleanBase64 } },
-            { text: instruction },
-          ],
-        },
-      ],
-      config: getFastConfig(model, {
-        systemInstruction: CORE_SYSTEM_INSTRUCTION,
-        responseMimeType: 'application/json',
-        responseSchema: CORE_REPORT_SCHEMA,
-      }),
-    });
+    const primaryModel = getGeminiModel();
+    const requestContents = [
+      {
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType, data: cleanBase64 } },
+          { text: instruction },
+        ],
+      },
+    ];
+
+    const callModel = (model) =>
+      ai.models.generateContent({
+        model,
+        contents: requestContents,
+        config: getFastConfig(model, {
+          systemInstruction: CORE_SYSTEM_INSTRUCTION,
+          responseMimeType: 'application/json',
+          responseSchema: CORE_REPORT_SCHEMA,
+          abortSignal: AbortSignal.timeout(22000),
+        }),
+      });
+
+    let response;
+    try {
+      response = await callModel(primaryModel);
+    } catch (firstErr) {
+      const fallbackModel = 'gemini-3.1-flash-lite';
+      const isTimeoutOrBusy =
+        firstErr?.name === 'TimeoutError' ||
+        firstErr?.name === 'AbortError' ||
+        firstErr?.status === 429 ||
+        firstErr?.status === 503;
+      if (isTimeoutOrBusy && primaryModel !== fallbackModel) {
+        response = await callModel(fallbackModel);
+      } else {
+        throw firstErr;
+      }
+    }
 
     const parsed = parseJsonDefensively(response?.text);
 

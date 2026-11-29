@@ -1,9 +1,12 @@
 import { Router } from 'express';
-import { getGeminiClient, getGeminiModel, mapGeminiError } from '../lib/gemini.js';
+import {
+  ALLOWED_LANGUAGES,
+  getGeminiClient,
+  getGeminiModel,
+  mapGeminiError,
+} from '../lib/gemini.js';
 
 const router = Router();
-
-const ALLOWED_LANGUAGES = new Set(['English', 'Hindi', 'Hinglish']);
 
 const CHAT_SYSTEM_INSTRUCTION =
   "Answer ONLY using the provided report summary. Use simple words in the requested language, max 5 sentences. If asked to diagnose, prescribe, or give dosages, politely refuse and advise consulting a doctor. If the answer isn't in the summary, say so.";

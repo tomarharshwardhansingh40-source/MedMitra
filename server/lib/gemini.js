@@ -1,13 +1,24 @@
 import { GoogleGenAI, Type } from '@google/genai';
 
+export const ALLOWED_LANGUAGES = new Set([
+  'English',
+  'Hindi',
+  'Hinglish',
+  'Marathi',
+  'Tamil',
+  'Bengali',
+  'Gujarati',
+]);
+
 export const SYSTEM_INSTRUCTION =
-  "You explain medical reports to non-medical patients. Extract every value exactly as printed; never invent values. Compare each to the printed reference range (if absent, use standard adult ranges and say so). Write in the requested language using simple words, no jargon. NEVER diagnose, NEVER name medicines or dosages, NEVER say someone is definitely ill; use 'may indicate' and 'worth discussing with your doctor'. Set urgentFlag.isUrgent=true for critical values. If the file is not a medical report, set isMedicalReport=false. Always include a disclaimer that this is educational information, not medical advice.";
+  "You explain medical reports to non-medical patients. Extract every value exactly as printed; never invent values. Compare each to the printed reference range (if absent, use standard adult ranges and say so). Write in the requested language using simple words, no jargon. NEVER diagnose, NEVER name medicines or dosages, NEVER say someone is definitely ill; use 'may indicate' and 'worth discussing with your doctor'. Set urgentFlag.isUrgent=true for critical values. If the file is not a medical report, set isMedicalReport=false. Always include a disclaimer that this is educational information, not medical advice. Also provide: healthScore (integer 0-100 rough wellness indicator, not a diagnosis), bodySystems (Heart, Liver, Kidney, Thyroid, Blood, Pancreas, Other with status Normal, Watch, or Attention), dietPlan (common Indian vegetarian-friendly foods, no supplements or medicines), followUpTests (general guidance only, no prescriptions), and glossary (up to 8 medical terms used in the output).";
 
 export const REPORT_RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
     isMedicalReport: { type: Type.BOOLEAN },
     reportType: { type: Type.STRING },
+    healthScore: { type: Type.INTEGER },
     patientSummary: { type: Type.STRING },
     overallStatus: {
       type: Type.STRING,
@@ -38,6 +49,65 @@ export const REPORT_RESPONSE_SCHEMA = {
           'meaning',
           'whatItMeansForYou',
         ],
+      },
+    },
+    bodySystems: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          system: {
+            type: Type.STRING,
+            enum: ['Heart', 'Liver', 'Kidney', 'Thyroid', 'Blood', 'Pancreas', 'Other'],
+          },
+          status: {
+            type: Type.STRING,
+            enum: ['Normal', 'Watch', 'Attention'],
+          },
+          note: { type: Type.STRING },
+        },
+        required: ['system', 'status', 'note'],
+      },
+    },
+    dietPlan: {
+      type: Type.OBJECT,
+      properties: {
+        eat: { type: Type.ARRAY, items: { type: Type.STRING } },
+        limit: { type: Type.ARRAY, items: { type: Type.STRING } },
+        sampleDay: {
+          type: Type.OBJECT,
+          properties: {
+            breakfast: { type: Type.STRING },
+            lunch: { type: Type.STRING },
+            dinner: { type: Type.STRING },
+            snacks: { type: Type.STRING },
+          },
+          required: ['breakfast', 'lunch', 'dinner', 'snacks'],
+        },
+      },
+      required: ['eat', 'limit', 'sampleDay'],
+    },
+    followUpTests: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          test: { type: Type.STRING },
+          why: { type: Type.STRING },
+          whenToRepeat: { type: Type.STRING },
+        },
+        required: ['test', 'why', 'whenToRepeat'],
+      },
+    },
+    glossary: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          term: { type: Type.STRING },
+          meaning: { type: Type.STRING },
+        },
+        required: ['term', 'meaning'],
       },
     },
     attentionPoints: {
@@ -75,15 +145,56 @@ export const REPORT_RESPONSE_SCHEMA = {
   required: [
     'isMedicalReport',
     'reportType',
+    'healthScore',
     'patientSummary',
     'overallStatus',
     'parameters',
+    'bodySystems',
+    'dietPlan',
+    'followUpTests',
+    'glossary',
     'attentionPoints',
     'questionsForDoctor',
     'lifestyleTips',
     'urgentFlag',
     'disclaimer',
   ],
+};
+
+export const COMPARE_SYSTEM_INSTRUCTION =
+  'Compare the older and newer medical report analyses using ONLY the provided data. Write in simple words in the requested language. Do NOT diagnose, do NOT prescribe medicines or dosages, and do NOT invent missing values.';
+
+export const COMPARE_RESPONSE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    overallTrend: {
+      type: Type.STRING,
+      enum: ['Improved', 'Similar', 'Worsened'],
+    },
+    summary: { type: Type.STRING },
+    changes: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING },
+          oldValue: { type: Type.STRING },
+          newValue: { type: Type.STRING },
+          unit: { type: Type.STRING },
+          direction: {
+            type: Type.STRING,
+            enum: ['up', 'down', 'same'],
+          },
+          verdict: {
+            type: Type.STRING,
+            enum: ['Improved', 'Worsened', 'Unchanged'],
+          },
+        },
+        required: ['name', 'oldValue', 'newValue', 'unit', 'direction', 'verdict'],
+      },
+    },
+  },
+  required: ['overallTrend', 'summary', 'changes'],
 };
 
 export function getGeminiClient() {

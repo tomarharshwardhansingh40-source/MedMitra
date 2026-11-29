@@ -21,6 +21,16 @@ const STATUS_DOT = {
     ring: 'rgba(217, 119, 6, 0.4)',
     badge: 'bg-status-attention-bg text-status-attention dark:bg-amber-900/60 dark:text-amber-300',
   },
+  Watch: {
+    fill: '#d97706',
+    ring: 'rgba(217, 119, 6, 0.4)',
+    badge: 'bg-status-attention-bg text-status-attention dark:bg-amber-900/60 dark:text-amber-300',
+  },
+  Attention: {
+    fill: '#dc2626',
+    ring: 'rgba(220, 38, 38, 0.45)',
+    badge: 'bg-status-critical-bg text-status-critical dark:bg-red-900/60 dark:text-red-300',
+  },
   Low: {
     fill: '#d97706',
     ring: 'rgba(217, 119, 6, 0.4)',

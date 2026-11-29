@@ -2,6 +2,7 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import UsageLog from '../models/UsageLog.js';
 import {
+  ALLOWED_LANGUAGES,
   getGeminiClient,
   getGeminiModel,
   mapGeminiError,
@@ -18,7 +19,6 @@ const ALLOWED_MIME_TYPES = new Set([
   'image/webp',
   'application/pdf',
 ]);
-const ALLOWED_LANGUAGES = new Set(['English', 'Hindi', 'Hinglish']);
 const MAX_DECODED_BYTES = 4 * 1024 * 1024;
 
 router.post('/', async (req, res) => {

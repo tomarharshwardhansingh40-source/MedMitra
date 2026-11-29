@@ -5,6 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { connectDB } from './lib/db.js';
 import analyzeRouter from './routes/analyze.js';
 import chatRouter from './routes/chat.js';
+import compareRouter from './routes/compare.js';
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/analyze', analyzeRouter);
 app.use('/api/chat', chatRouter);
+app.use('/api/compare', compareRouter);
 
 // 404 handler
 app.use((req, res) => {
@@ -66,9 +68,12 @@ app.use((req, res) => {
 
 // Central error handler
 app.use((err, req, res, _next) => {
+  if (err?.type === 'entity.too.large' || err?.status === 413) {
+    return res.status(400).json({ error: 'Request payload is too large.' });
+  }
   const status = err?.status || err?.statusCode || 500;
   const message = err?.message || 'Internal server error';
-  res.status(status).json({ error: message });
+  return res.status(status).json({ error: message });
 });
 
 export default app;

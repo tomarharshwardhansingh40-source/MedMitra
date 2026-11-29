@@ -154,15 +154,22 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
 
             {comparison && (
               <div className="space-y-3">
-                {comparison.trendSummary && (
-                  <p className="rounded-xl bg-brand-mint-soft/80 p-3 text-xs font-medium text-teal-950 dark:bg-teal-950/40 dark:text-teal-100 sm:text-sm">
-                    {comparison.trendSummary}
-                  </p>
+                {(comparison.summary || comparison.trendSummary) && (
+                  <div className="rounded-xl bg-brand-mint-soft/80 p-3 text-xs font-medium text-teal-950 dark:bg-teal-950/40 dark:text-teal-100 sm:text-sm">
+                    {comparison.overallTrend && (
+                      <span className="mr-2 inline-block rounded-full bg-white/80 px-2.5 py-0.5 text-[11px] font-bold text-brand-teal-dark dark:bg-slate-900/70 dark:text-brand-neon-teal">
+                        {comparison.overallTrend}
+                      </span>
+                    )}
+                    <span>{comparison.summary || comparison.trendSummary}</span>
+                  </div>
                 )}
 
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {(comparison.changes || []).map((item, idx) => {
-                    const style = OUTCOME_STYLE[item.outcome] || OUTCOME_STYLE.unchanged;
+                    const verdict = item.verdict || item.outcome || 'Unchanged';
+                    const key = verdict.toLowerCase();
+                    const style = OUTCOME_STYLE[key] || OUTCOME_STYLE.unchanged;
                     const ArrowIcon =
                       item.direction === 'up'
                         ? ArrowUp
@@ -180,7 +187,7 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
                             {item.name}
                           </p>
                           <p className="mt-0.5 text-[11px] opacity-85 sm:text-xs">
-                            {item.oldValue} → {item.newValue}
+                            {item.oldValue} → {item.newValue} {item.unit || ''}
                           </p>
                         </div>
 
@@ -191,7 +198,7 @@ export default function CompareReports({ currentAnalysis, previousAnalysis, lang
                           className="flex items-center gap-1 rounded-full bg-white/75 px-2.5 py-1 text-[11px] font-semibold capitalize dark:bg-slate-900/60"
                         >
                           <ArrowIcon className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>{item.outcome}</span>
+                          <span>{verdict}</span>
                         </motion.span>
                       </div>
                     );

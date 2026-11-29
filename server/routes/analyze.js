@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import mongoose from 'mongoose';
+import UsageLog from '../models/UsageLog.js';
 import {
   getGeminiClient,
   getGeminiModel,
@@ -89,6 +91,23 @@ router.post('/', async (req, res) => {
 
     if (parsed.isMedicalReport === false) {
       return res.status(422).json({ error: "This doesn't look like a medical report." });
+    }
+
+    // Anonymous usage log (strictly metadata only; ignore DB failures silently)
+    if (mongoose.connection.readyState === 1) {
+      const abnormalCount = Array.isArray(parsed.parameters)
+        ? parsed.parameters.filter((p) => p?.status && p.status !== 'Normal').length
+        : 0;
+      try {
+        await UsageLog.create({
+          reportType: parsed.reportType || 'Unknown',
+          abnormalCount,
+          language: targetLanguage,
+          createdAt: new Date(),
+        });
+      } catch {
+        // Ignore DB logging errors silently
+      }
     }
 
     return res.json(parsed);

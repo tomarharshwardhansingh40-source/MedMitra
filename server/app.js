@@ -4,6 +4,7 @@ import cors from 'cors';
 import rateLimit from 'express-rate-limit';
 import { connectDB } from './lib/db.js';
 import analyzeRouter from './routes/analyze.js';
+import chatRouter from './routes/chat.js';
 
 const app = express();
 
@@ -41,14 +42,14 @@ const limiter = rateLimit({
 
 app.use('/api', limiter);
 
-// Ensure cached DB connection (skips gracefully if MONGODB_URI is unset)
+// Ensure cached DB connection (skips gracefully if MONGODB_URI is unset or unreachable)
 app.use(async (req, res, next) => {
   try {
     await connectDB();
-    next();
-  } catch (err) {
-    next(err);
+  } catch {
+    // DB is optional for anonymous logging; never block API routes
   }
+  next();
 });
 
 app.get('/api/health', (req, res) => {
@@ -56,6 +57,7 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/analyze', analyzeRouter);
+app.use('/api/chat', chatRouter);
 
 // 404 handler
 app.use((req, res) => {

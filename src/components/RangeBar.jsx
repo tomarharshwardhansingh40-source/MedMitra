@@ -22,7 +22,6 @@ function computeMarkerPosition(value, referenceRange, status) {
     const min = parseFloat(betweenMatch[1]);
     const max = parseFloat(betweenMatch[2]);
     const span = max - min || 1;
-    // Map [min, max] into the green middle band [25%, 75%]
     const pct = 25 + ((numVal - min) / span) * 50;
     return Math.max(5, Math.min(95, pct));
   }
@@ -30,7 +29,6 @@ function computeMarkerPosition(value, referenceRange, status) {
   const ltMatch = rangeStr.match(/<\s*=?\s*(-?\d+(?:\.\d+)?)/);
   if (ltMatch) {
     const upper = parseFloat(ltMatch[1]) || 1;
-    // Normal [0, upper] sits in [10%, 70%]
     const pct = 10 + (numVal / upper) * 60;
     return Math.max(6, Math.min(95, pct));
   }
@@ -38,7 +36,6 @@ function computeMarkerPosition(value, referenceRange, status) {
   const gtMatch = rangeStr.match(/>\s*=?\s*(-?\d+(?:\.\d+)?)/);
   if (gtMatch) {
     const lower = parseFloat(gtMatch[1]) || 1;
-    // Normal [lower, 2*lower] sits in [35%, 90%]
     const pct = 35 + ((numVal - lower) / Math.max(lower, 1)) * 45;
     return Math.max(6, Math.min(95, pct));
   }
@@ -47,10 +44,10 @@ function computeMarkerPosition(value, referenceRange, status) {
 }
 
 const MARKER_COLORS = {
-  Normal: 'bg-status-normal ring-green-200',
-  Low: 'bg-status-attention ring-amber-200',
-  High: 'bg-status-attention ring-amber-200',
-  Critical: 'bg-status-critical ring-red-200',
+  Normal: 'bg-status-normal ring-green-200 dark:ring-green-900',
+  Low: 'bg-status-attention ring-amber-200 dark:ring-amber-900',
+  High: 'bg-status-attention ring-amber-200 dark:ring-amber-900',
+  Critical: 'bg-status-critical ring-red-200 dark:ring-red-900',
 };
 
 export default function RangeBar({ value, referenceRange, status }) {
@@ -60,20 +57,18 @@ export default function RangeBar({ value, referenceRange, status }) {
 
   return (
     <div className="mt-3">
-      <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-500">
+      <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
         <span>Ref: {referenceRange || 'Standard'}</span>
         <span>{status}</span>
       </div>
 
-      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
-        {/* Visual reference zones: low / normal / high */}
+      <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
         <div className="flex h-full w-full opacity-55">
-          <div className="h-full w-1/4 bg-amber-200/80" />
-          <div className="h-full w-1/2 bg-green-200/90" />
-          <div className="h-full w-1/4 bg-amber-200/80" />
+          <div className="h-full w-1/4 bg-amber-200/80 dark:bg-amber-700/50" />
+          <div className="h-full w-1/2 bg-green-200/90 dark:bg-green-700/50" />
+          <div className="h-full w-1/4 bg-amber-200/80 dark:bg-amber-700/50" />
         </div>
 
-        {/* Transform-only slide from left edge to target position */}
         <motion.div
           initial={prefersReducedMotion ? { x: '0%' } : { x: '-100%' }}
           whileInView={{ x: '0%' }}
@@ -83,7 +78,7 @@ export default function RangeBar({ value, referenceRange, status }) {
           className="pointer-events-none absolute inset-y-0 left-0 flex items-center justify-end"
         >
           <span
-            className={`h-3.5 w-3.5 translate-x-1/2 rounded-full border-2 border-white shadow-sm ring-2 ${markerColor}`}
+            className={`h-3.5 w-3.5 translate-x-1/2 rounded-full border-2 border-white shadow-sm ring-2 dark:border-slate-800 ${markerColor}`}
           />
         </motion.div>
       </div>

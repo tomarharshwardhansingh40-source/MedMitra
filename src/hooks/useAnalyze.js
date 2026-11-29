@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import toast from 'react-hot-toast';
 import { analyzeReport } from '../lib/api';
+import { mockAnalysis } from '../lib/mock';
 
 export function useAnalyze() {
   const [loading, setLoading] = useState(false);
@@ -45,6 +46,13 @@ export function useAnalyze() {
     }
   }, []);
 
+  const loadSample = useCallback(() => {
+    setError(null);
+    setData(mockAnalysis);
+    setIsMock(true);
+    toast.success('Sample report loaded!');
+  }, []);
+
   const reset = useCallback(() => {
     setData(null);
     setError(null);
@@ -53,6 +61,7 @@ export function useAnalyze() {
 
   return {
     analyze,
+    loadSample,
     reset,
     loading,
     error,

@@ -25,11 +25,9 @@ export default function ScanLoader({ file }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-      className="rounded-2xl border border-teal-100 bg-white p-6 text-center shadow-card sm:p-10"
+      className="rounded-2xl border border-teal-100 bg-white p-6 text-center shadow-card transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-10"
     >
-      {/* Document preview frame with corner brackets + sweeping glow line */}
-      <div className="relative mx-auto flex h-64 w-full max-w-xs items-center justify-center overflow-hidden rounded-2xl bg-slate-900/5 p-4 sm:h-72">
-        {/* Pulsing corner brackets */}
+      <div className="relative mx-auto flex h-64 w-full max-w-xs items-center justify-center overflow-hidden rounded-2xl bg-slate-900/5 p-4 dark:bg-slate-900/60 sm:h-72">
         {[
           'left-2.5 top-2.5 border-l-4 border-t-4 rounded-tl-lg',
           'right-2.5 top-2.5 border-r-4 border-t-4 rounded-tr-lg',
@@ -50,11 +48,10 @@ export default function ScanLoader({ file }) {
               ease: 'easeInOut',
               delay: idx * 0.12,
             }}
-            className={`pointer-events-none absolute z-20 h-6 w-6 border-brand-teal ${pos}`}
+            className={`pointer-events-none absolute z-20 h-6 w-6 border-brand-teal dark:border-teal-400 ${pos}`}
           />
         ))}
 
-        {/* Preview content */}
         {file && !file.isPdf && file.previewUrl ? (
           <img
             src={file.previewUrl}
@@ -62,22 +59,21 @@ export default function ScanLoader({ file }) {
             className="h-full w-full rounded-xl object-cover opacity-90"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-teal-100 bg-white px-4 shadow-sm">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-mint text-brand-teal-dark">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-xl border border-teal-100 bg-white px-4 shadow-sm dark:border-slate-700 dark:bg-slate-800">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-teal-300">
               <FileText className="h-7 w-7" aria-hidden="true" />
             </div>
-            <p className="max-w-full truncate text-xs font-semibold text-slate-700 sm:text-sm">
+            <p className="max-w-full truncate text-xs font-semibold text-slate-700 dark:text-slate-200 sm:text-sm">
               {file?.name || 'Medical Report'}
             </p>
             <div className="w-3/4 space-y-2">
-              <div className="h-2 rounded-full bg-slate-100" />
-              <div className="h-2 w-5/6 rounded-full bg-slate-100" />
-              <div className="h-2 w-2/3 rounded-full bg-slate-100" />
+              <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-700" />
+              <div className="h-2 w-5/6 rounded-full bg-slate-100 dark:bg-slate-700" />
+              <div className="h-2 w-2/3 rounded-full bg-slate-100 dark:bg-slate-700" />
             </div>
           </div>
         )}
 
-        {/* Glowing scan line sweeping up and down (transform + opacity only) */}
         {!prefersReducedMotion && (
           <motion.div
             aria-hidden="true"
@@ -89,7 +85,6 @@ export default function ScanLoader({ file }) {
         )}
       </div>
 
-      {/* Rotating status messages */}
       <div className="mt-6 flex h-8 items-center justify-center">
         <AnimatePresence mode="wait">
           <motion.p
@@ -98,13 +93,13 @@ export default function ScanLoader({ file }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.25 }}
-            className="text-sm font-semibold text-brand-teal-dark sm:text-base"
+            className="text-sm font-semibold text-brand-teal-dark dark:text-teal-300 sm:text-base"
           >
             {SCAN_MESSAGES[messageIndex]}
           </motion.p>
         </AnimatePresence>
       </div>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
         Your report is never saved on our servers
       </p>
     </motion.div>

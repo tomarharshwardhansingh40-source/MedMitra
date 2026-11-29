@@ -89,20 +89,20 @@ export const mockAnalysis = {
   ],
   lifestyleTips: [
     {
-      category: 'Iron & Energy',
-      tip: 'Pair iron-rich foods like spinach, lentils, chickpeas, or dates with vitamin C (lemon, amla, orange) to boost absorption.',
+      category: 'Diet',
+      tip: 'Pair iron-rich foods like spinach, lentils, chickpeas, or dates with vitamin C (lemon, amla) and swap fried snacks for walnuts, almonds, and oats.',
     },
     {
-      category: 'Heart-Healthy Fats',
-      tip: 'Swap deep-fried snacks and excess butter for nuts (walnuts, almonds), seeds, and moderate mustard or olive oil.',
+      category: 'Exercise',
+      tip: 'Aim for 30 minutes of brisk walking, cycling, or yoga 5 days a week to naturally raise HDL cholesterol and lower triglycerides.',
     },
     {
-      category: 'Daily Movement',
-      tip: 'Aim for 30 minutes of brisk walking or cycling 5 days a week to help raise HDL and lower triglycerides.',
+      category: 'Sleep',
+      tip: 'Keep a steady 7–8 hour sleep schedule; poor sleep raises stress hormones that can worsen blood lipids and daytime fatigue.',
     },
     {
-      category: 'Smart Carbs',
-      tip: 'Replace sugary beverages, maida, and white rice portions with whole grains like oats, millets, or brown rice.',
+      category: 'Habits',
+      tip: 'Avoid sugary beverages and late-night heavy dinners, stay hydrated through the day, and avoid smoking or secondhand smoke.',
     },
   ],
   urgentFlag: {

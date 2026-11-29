@@ -32,3 +32,17 @@ export async function analyzeReport(payload) {
     return { data: mockAnalysis, isMock: true };
   }
 }
+
+export async function askReportQuestion({ question, reportSummary, language }) {
+  if (!API_BASE_URL) {
+    throw new Error('Chat service is unavailable without a backend URL.');
+  }
+
+  const response = await apiClient.post('/api/chat', {
+    question,
+    reportSummary,
+    language,
+  });
+
+  return response.data;
+}

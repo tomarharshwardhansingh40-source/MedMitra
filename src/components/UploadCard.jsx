@@ -35,14 +35,20 @@ function formatBytes(bytes) {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
 
-export default function UploadCard({ onAnalyze, loading, error }) {
+export default function UploadCard({
+  onAnalyze,
+  onTrySample,
+  loading,
+  error,
+  language,
+  onLanguageChange,
+}) {
   const prefersReducedMotion = useReducedMotion();
   const fileInputRef = useRef(null);
 
   const [isDragging, setIsDragging] = useState(false);
   const [preparingFile, setPreparingFile] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
-  const [language, setLanguage] = useState('English');
   const [age, setAge] = useState('');
   const [gender, setGender] = useState('');
 
@@ -54,71 +60,68 @@ export default function UploadCard({ onAnalyze, loading, error }) {
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, []);
 
-  const processFile = useCallback(
-    async (rawFile) => {
-      if (!rawFile) return;
+  const processFile = useCallback(async (rawFile) => {
+    if (!rawFile) return;
 
-      const ext = rawFile.name?.split('.').pop()?.toLowerCase();
-      const isPdf = rawFile.type === 'application/pdf' || ext === 'pdf';
-      const isValidImage =
-        ['image/jpeg', 'image/png', 'image/webp'].includes(rawFile.type) ||
-        ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
+    const ext = rawFile.name?.split('.').pop()?.toLowerCase();
+    const isPdf = rawFile.type === 'application/pdf' || ext === 'pdf';
+    const isValidImage =
+      ['image/jpeg', 'image/png', 'image/webp'].includes(rawFile.type) ||
+      ['jpg', 'jpeg', 'png', 'webp'].includes(ext);
 
-      if (!isPdf && !isValidImage && !ACCEPTED_TYPES.includes(rawFile.type)) {
-        toast.error('Please upload a JPG, PNG, WEBP image or a PDF file.');
-        return;
-      }
+    if (!isPdf && !isValidImage && !ACCEPTED_TYPES.includes(rawFile.type)) {
+      toast.error('Please upload a JPG, PNG, WEBP image or a PDF file.');
+      return;
+    }
 
-      if (isPdf && rawFile.size > MAX_PDF_BYTES) {
-        toast.error('PDF must be 4MB or smaller.');
-        return;
-      }
+    if (isPdf && rawFile.size > MAX_PDF_BYTES) {
+      toast.error('PDF must be 4MB or smaller.');
+      return;
+    }
 
-      setPreparingFile(true);
-      try {
-        let finalFile = rawFile;
-        const mimeType = isPdf
-          ? 'application/pdf'
-          : rawFile.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
+    setPreparingFile(true);
+    try {
+      let finalFile = rawFile;
+      const mimeType = isPdf
+        ? 'application/pdf'
+        : rawFile.type || (ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg');
 
-        if (!isPdf) {
-          finalFile = await imageCompression(rawFile, {
-            maxSizeMB: 2.8,
-            maxWidthOrHeight: 2048,
+      if (!isPdf) {
+        finalFile = await imageCompression(rawFile, {
+          maxSizeMB: 2.8,
+          maxWidthOrHeight: 2048,
+          useWebWorker: true,
+        });
+
+        if (finalFile.size > MAX_IMAGE_MB * 1024 * 1024) {
+          finalFile = await imageCompression(finalFile, {
+            maxSizeMB: 2.2,
+            maxWidthOrHeight: 1600,
             useWebWorker: true,
           });
-
-          if (finalFile.size > MAX_IMAGE_MB * 1024 * 1024) {
-            finalFile = await imageCompression(finalFile, {
-              maxSizeMB: 2.2,
-              maxWidthOrHeight: 1600,
-              useWebWorker: true,
-            });
-          }
         }
-
-        const fileBase64 = await readFileAsBase64(finalFile);
-        const previewUrl = isPdf ? null : URL.createObjectURL(finalFile);
-
-        setSelectedFile((prev) => {
-          if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
-          return {
-            name: rawFile.name,
-            size: finalFile.size,
-            mimeType,
-            isPdf,
-            previewUrl,
-            fileBase64,
-          };
-        });
-      } catch {
-        toast.error('Could not process that file. Please try another.');
-      } finally {
-        setPreparingFile(false);
       }
-    },
-    []
-  );
+
+      const fileBase64 = await readFileAsBase64(finalFile);
+      const previewUrl = isPdf ? null : URL.createObjectURL(finalFile);
+
+      setSelectedFile((prev) => {
+        if (prev?.previewUrl) URL.revokeObjectURL(prev.previewUrl);
+        return {
+          name: rawFile.name,
+          size: finalFile.size,
+          mimeType,
+          isPdf,
+          previewUrl,
+          fileBase64,
+        };
+      });
+    } catch {
+      toast.error('Could not process that file. Please try another.');
+    } finally {
+      setPreparingFile(false);
+    }
+  }, []);
 
   const handleDrop = (e) => {
     e.preventDefault();
@@ -148,21 +151,28 @@ export default function UploadCard({ onAnalyze, loading, error }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-      className="rounded-2xl border border-teal-100 bg-white p-5 shadow-card sm:p-8"
+      className="rounded-2xl border border-teal-100 bg-white p-5 shadow-card transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-8"
     >
-      <div className="mb-6 flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white sm:text-2xl">
             Upload your medical report
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
+          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400 sm:text-sm">
             Supports lab photos &amp; PDFs (JPG, PNG, WEBP, PDF)
           </p>
         </div>
-        <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-brand-mint-soft px-3 py-1 text-xs font-medium text-brand-teal-dark">
-          <Sparkles className="h-3.5 w-3.5 text-brand-teal" aria-hidden="true" />
-          Instant explanation
-        </span>
+
+        {onTrySample && (
+          <button
+            type="button"
+            onClick={onTrySample}
+            className="inline-flex w-fit items-center gap-1.5 rounded-full border border-teal-200 bg-brand-mint-soft px-3.5 py-1.5 text-xs font-semibold text-brand-teal-dark transition-colors hover:bg-brand-mint dark:border-teal-800 dark:bg-teal-950/60 dark:text-teal-300 dark:hover:bg-teal-900/60"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-brand-teal dark:text-teal-400" aria-hidden="true" />
+            Try sample report
+          </button>
+        )}
       </div>
 
       {/* Drag & drop zone */}
@@ -183,12 +193,12 @@ export default function UploadCard({ onAnalyze, loading, error }) {
             ? { duration: 1.1, repeat: Infinity, ease: 'easeInOut' }
             : { duration: 0.2 }
         }
-        className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition-colors sm:p-8 ${
+        className={`relative rounded-2xl border-2 border-dashed p-6 text-center transition-colors duration-300 sm:p-8 ${
           isDragging
-            ? 'border-brand-teal bg-brand-mint-soft/80 ring-4 ring-brand-mint/70'
+            ? 'border-brand-teal bg-brand-mint-soft/80 ring-4 ring-brand-mint/70 dark:bg-teal-950/50 dark:ring-teal-900/60'
             : selectedFile
-              ? 'border-teal-200 bg-brand-mint-soft/35'
-              : 'border-slate-200 bg-slate-50/70 hover:border-brand-teal/60 hover:bg-brand-mint-soft/25'
+              ? 'border-teal-200 bg-brand-mint-soft/35 dark:border-teal-800 dark:bg-teal-950/25'
+              : 'border-slate-200 bg-slate-50/70 hover:border-brand-teal/60 hover:bg-brand-mint-soft/25 dark:border-slate-600 dark:bg-slate-900/50 dark:hover:border-teal-500/60 dark:hover:bg-teal-950/20'
         }`}
       >
         <input
@@ -222,7 +232,7 @@ export default function UploadCard({ onAnalyze, loading, error }) {
                     ? { duration: 0.7, repeat: Infinity, ease: 'easeInOut' }
                     : { type: 'spring', stiffness: 300, damping: 20 }
                 }
-                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-mint text-brand-teal-dark shadow-sm"
+                className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-mint text-brand-teal-dark shadow-sm dark:bg-teal-950 dark:text-teal-300"
               >
                 {preparingFile ? (
                   <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
@@ -232,14 +242,14 @@ export default function UploadCard({ onAnalyze, loading, error }) {
               </motion.div>
 
               <div>
-                <p className="text-sm font-semibold text-slate-800 sm:text-base">
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100 sm:text-base">
                   {preparingFile
                     ? 'Optimizing your file...'
                     : isDragging
                       ? 'Drop your report right here'
                       : 'Drag & drop your report, or tap to browse'}
                 </p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Images compressed automatically under 3MB · PDFs up to 4MB
                 </p>
               </div>
@@ -251,25 +261,25 @@ export default function UploadCard({ onAnalyze, loading, error }) {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-              className="flex items-center justify-between gap-4 rounded-2xl border border-teal-100 bg-white p-3.5 text-left shadow-sm sm:p-4"
+              className="flex items-center justify-between gap-4 rounded-2xl border border-teal-100 bg-white p-3.5 text-left shadow-sm dark:border-slate-700 dark:bg-slate-800 sm:p-4"
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 {selectedFile.isPdf ? (
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-dark">
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-teal-300">
                     <FileText className="h-7 w-7" aria-hidden="true" />
                   </div>
                 ) : (
                   <img
                     src={selectedFile.previewUrl}
                     alt={selectedFile.name}
-                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 object-cover"
+                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 object-cover dark:border-slate-600"
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-slate-900">
+                  <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
                     {selectedFile.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
                     {selectedFile.isPdf ? 'PDF Document' : 'Image'} · {formatBytes(selectedFile.size)}
                   </p>
                 </div>
@@ -280,7 +290,7 @@ export default function UploadCard({ onAnalyze, loading, error }) {
                 onClick={clearFile}
                 disabled={loading}
                 aria-label="Remove file"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition-colors hover:bg-red-50 hover:text-status-critical disabled:opacity-50"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition-colors hover:bg-red-50 hover:text-status-critical disabled:opacity-50 dark:bg-slate-700 dark:text-slate-300 dark:hover:bg-red-950"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -292,19 +302,21 @@ export default function UploadCard({ onAnalyze, loading, error }) {
       {/* Language pill toggle + optional age/gender */}
       <div className="mt-6 grid gap-4 sm:grid-cols-12 sm:items-end">
         <div className="sm:col-span-6">
-          <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
             Explanation Language
           </label>
-          <div className="relative grid grid-cols-3 rounded-2xl bg-slate-100 p-1">
+          <div className="relative grid grid-cols-3 rounded-2xl bg-slate-100 p-1 transition-colors duration-300 dark:bg-slate-900">
             {LANGUAGES.map((lang) => {
               const active = language === lang;
               return (
                 <button
                   key={lang}
                   type="button"
-                  onClick={() => setLanguage(lang)}
+                  onClick={() => onLanguageChange(lang)}
                   className={`relative z-10 rounded-xl px-2 py-2 text-xs font-semibold transition-colors sm:text-sm ${
-                    active ? 'text-white' : 'text-slate-600 hover:text-slate-900'
+                    active
+                      ? 'text-white'
+                      : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   {active && (
@@ -325,7 +337,7 @@ export default function UploadCard({ onAnalyze, loading, error }) {
           <div>
             <label
               htmlFor="patient-age"
-              className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+              className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
             >
               Age <span className="font-normal lowercase text-slate-400">(optional)</span>
             </label>
@@ -337,14 +349,14 @@ export default function UploadCard({ onAnalyze, loading, error }) {
               placeholder="e.g. 34"
               value={age}
               onChange={(e) => setAge(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:focus:bg-slate-900"
             />
           </div>
 
           <div>
             <label
               htmlFor="patient-gender"
-              className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+              className="mb-2 block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
             >
               Gender <span className="font-normal lowercase text-slate-400">(optional)</span>
             </label>
@@ -352,7 +364,7 @@ export default function UploadCard({ onAnalyze, loading, error }) {
               id="patient-gender"
               value={gender}
               onChange={(e) => setGender(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 focus:border-brand-teal focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500/20 dark:border-slate-600 dark:bg-slate-900 dark:text-white dark:focus:bg-slate-900"
             >
               <option value="">Select</option>
               <option value="Female">Female</option>
@@ -370,7 +382,7 @@ export default function UploadCard({ onAnalyze, loading, error }) {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className="mt-4 rounded-xl border border-red-200 bg-status-critical-bg px-4 py-3 text-xs font-medium text-status-critical sm:text-sm"
+            className="mt-4 rounded-xl border border-red-200 bg-status-critical-bg px-4 py-3 text-xs font-medium text-status-critical dark:border-red-900 dark:bg-red-950/60 dark:text-red-300 sm:text-sm"
           >
             {error}
           </motion.div>
@@ -378,9 +390,9 @@ export default function UploadCard({ onAnalyze, loading, error }) {
       </AnimatePresence>
 
       {/* Submit + privacy note */}
-      <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-slate-100 pt-5 sm:flex-row">
-        <p className="flex items-center gap-1.5 text-xs text-slate-500">
-          <Lock className="h-3.5 w-3.5 shrink-0 text-brand-teal" aria-hidden="true" />
+      <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-slate-100 pt-5 dark:border-slate-700 sm:flex-row">
+        <p className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-brand-teal dark:text-teal-400" aria-hidden="true" />
           <span>Processed securely. Your report is never stored.</span>
         </p>
 
@@ -389,7 +401,7 @@ export default function UploadCard({ onAnalyze, loading, error }) {
           disabled={!selectedFile || loading || preparingFile}
           whileHover={selectedFile && !loading && !prefersReducedMotion ? { y: -2 } : undefined}
           whileTap={selectedFile && !loading && !prefersReducedMotion ? { scale: 0.98 } : undefined}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-teal px-6 py-3.5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-brand-teal-dark disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-brand-teal px-6 py-3.5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-brand-teal-dark disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none dark:disabled:bg-slate-700 dark:disabled:text-slate-500 sm:w-auto"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
           <span>{loading ? 'Explaining...' : 'Explain my report'}</span>

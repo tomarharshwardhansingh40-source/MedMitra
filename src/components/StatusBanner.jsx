@@ -3,23 +3,32 @@ import { AlertOctagon, AlertTriangle, CheckCircle2, Siren } from 'lucide-react';
 
 const STATUS_THEMES = {
   'Mostly Normal': {
-    container: 'border-green-200 bg-green-50/90 text-green-950',
-    iconWrap: 'bg-green-100 text-status-normal',
-    badge: 'bg-status-normal-bg text-status-normal',
+    container:
+      'border-green-200 bg-green-50/90 text-green-950 dark:border-green-900/70 dark:bg-green-950/35 dark:text-green-100',
+    iconWrap:
+      'bg-green-100 text-status-normal dark:bg-green-900/60 dark:text-green-400',
+    badge:
+      'bg-status-normal-bg text-status-normal dark:bg-green-900/70 dark:text-green-300',
     Icon: CheckCircle2,
     subtitle: 'Most markers look healthy and within normal reference ranges.',
   },
   'Needs Attention': {
-    container: 'border-amber-200 bg-amber-50/90 text-amber-950',
-    iconWrap: 'bg-amber-100 text-status-attention',
-    badge: 'bg-status-attention-bg text-status-attention',
+    container:
+      'border-amber-200 bg-amber-50/90 text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/35 dark:text-amber-100',
+    iconWrap:
+      'bg-amber-100 text-status-attention dark:bg-amber-900/60 dark:text-amber-300',
+    badge:
+      'bg-status-attention-bg text-status-attention dark:bg-amber-900/70 dark:text-amber-200',
     Icon: AlertTriangle,
     subtitle: 'A few values are outside the ideal range and worth discussing with your doctor.',
   },
   'Consult Doctor Soon': {
-    container: 'border-red-200 bg-red-50/90 text-red-950',
-    iconWrap: 'bg-red-100 text-status-critical',
-    badge: 'bg-status-critical-bg text-status-critical',
+    container:
+      'border-red-200 bg-red-50/90 text-red-950 dark:border-red-900/70 dark:bg-red-950/35 dark:text-red-100',
+    iconWrap:
+      'bg-red-100 text-status-critical dark:bg-red-900/60 dark:text-red-300',
+    badge:
+      'bg-status-critical-bg text-status-critical dark:bg-red-900/70 dark:text-red-200',
     Icon: AlertOctagon,
     subtitle: 'Some findings need timely medical review with a qualified physician.',
   },
@@ -33,7 +42,7 @@ export default function StatusBanner({ overallStatus, reportType, urgentFlag }) 
   return (
     <div className="space-y-4">
       {urgentFlag?.isUrgent && (
-        <div className="relative overflow-hidden rounded-2xl border border-red-300 bg-red-50 p-4 shadow-card sm:p-5">
+        <div className="relative overflow-hidden rounded-2xl border border-red-300 bg-red-50 p-4 shadow-card transition-colors duration-300 dark:border-red-800 dark:bg-red-950/50 sm:p-5">
           {!prefersReducedMotion && (
             <motion.div
               aria-hidden="true"
@@ -52,10 +61,10 @@ export default function StatusBanner({ overallStatus, reportType, urgentFlag }) 
               <Siren className="h-5 w-5" aria-hidden="true" />
             </motion.div>
             <div>
-              <p className="text-sm font-bold text-red-900 sm:text-base">
+              <p className="text-sm font-bold text-red-900 dark:text-red-200 sm:text-base">
                 Prompt Medical Review Recommended
               </p>
-              <p className="mt-1 text-xs leading-relaxed text-red-800 sm:text-sm">
+              <p className="mt-1 text-xs leading-relaxed text-red-800 dark:text-red-300 sm:text-sm">
                 {urgentFlag.reason ||
                   'One or more readings appear significantly outside typical ranges. Please contact a doctor promptly.'}
               </p>
@@ -64,7 +73,9 @@ export default function StatusBanner({ overallStatus, reportType, urgentFlag }) 
         </div>
       )}
 
-      <div className={`rounded-2xl border p-5 shadow-card sm:p-6 ${theme.container}`}>
+      <div
+        className={`rounded-2xl border p-5 shadow-card transition-colors duration-300 sm:p-6 ${theme.container}`}
+      >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3.5 sm:items-center">
             <motion.div
@@ -82,7 +93,9 @@ export default function StatusBanner({ overallStatus, reportType, urgentFlag }) 
                   {overallStatus}
                 </span>
                 {reportType && (
-                  <span className="text-xs font-medium text-slate-600">{reportType}</span>
+                  <span className="text-xs font-medium text-slate-600 dark:text-slate-300">
+                    {reportType}
+                  </span>
                 )}
               </div>
               <p className="mt-1.5 text-sm font-semibold sm:text-base">{theme.subtitle}</p>

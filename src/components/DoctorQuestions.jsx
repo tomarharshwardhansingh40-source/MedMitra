@@ -99,7 +99,7 @@ export default function DoctorQuestions({
   };
 
   return (
-    <div className="rounded-2xl border border-teal-100 bg-white p-5 shadow-card transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+    <div className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-teal-300">

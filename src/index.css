@@ -3,23 +3,179 @@
 @tailwind utilities;
 
 :root {
+  --bg-gradient: linear-gradient(155deg, #ecfeff 0%, #f0fdf4 100%);
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-border: rgba(13, 148, 136, 0.18);
   --color-teal: #0d9488;
   --color-teal-dark: #0f766e;
+  --color-emerald: #10b981;
+  --color-violet: #7c3aed;
+  --color-coral: #fb7185;
   --color-mint: #ccfbf1;
   --color-mint-soft: #f0fdfa;
   --color-normal: #16a34a;
+  --color-normal-glow: rgba(22, 163, 74, 0.22);
   --color-attention: #d97706;
+  --color-attention-glow: rgba(217, 119, 6, 0.22);
   --color-critical: #dc2626;
+  --color-critical-glow: rgba(220, 38, 38, 0.24);
+  --dot-color: rgba(13, 148, 136, 0.14);
+}
+
+.dark {
+  --bg-gradient: linear-gradient(155deg, #06141b 0%, #0b2a2e 100%);
+  --surface-glass: rgba(255, 255, 255, 0.06);
+  --surface-border: rgba(255, 255, 255, 0.12);
+  --color-teal: #2dd4bf;
+  --color-violet: #a78bfa;
+  --color-normal-glow: rgba(34, 197, 94, 0.25);
+  --color-attention-glow: rgba(245, 158, 11, 0.25);
+  --color-critical-glow: rgba(239, 68, 68, 0.28);
+  --dot-color: rgba(45, 212, 191, 0.14);
 }
 
 @layer base {
   html {
     font-family: 'Poppins', ui-sans-serif, system-ui, sans-serif;
-    scroll-behavior: smooth;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(13, 148, 136, 0.35) transparent;
   }
 
   body {
-    background-color: #f8fafc;
+    background: var(--bg-gradient);
     color: #0f172a;
+    overflow-x: hidden;
+  }
+
+  .dark body,
+  .app-shell {
+    background: var(--bg-gradient);
+  }
+
+  /* Polished focus ring for accessibility */
+  :focus-visible {
+    outline: 2px solid var(--color-teal);
+    outline-offset: 2px;
+    border-radius: 0.5rem;
+  }
+
+  /* Custom thin scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: rgba(13, 148, 136, 0.3);
+    border-radius: 9999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(13, 148, 136, 0.55);
+  }
+}
+
+@layer components {
+  /* Glassmorphism card with thin gradient border (teal to violet) that brightens on hover */
+  .glass-card {
+    position: relative;
+    background: var(--surface-glass);
+    border: 1px solid var(--surface-border);
+  }
+
+  @media (min-width: 768px) {
+    .glass-card {
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+  }
+
+  .glass-card::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(
+      135deg,
+      rgba(13, 148, 136, 0.35),
+      rgba(16, 185, 129, 0.2),
+      rgba(124, 58, 237, 0.32)
+    );
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .glass-card:hover::before {
+    opacity: 1;
+  }
+
+  .dark .glass-card::before {
+    background: linear-gradient(
+      135deg,
+      rgba(45, 212, 191, 0.45),
+      rgba(16, 185, 129, 0.22),
+      rgba(167, 139, 250, 0.42)
+    );
+  }
+
+  /* Dotted grid overlay fading at edges */
+  .aurora-grid {
+    background-image: radial-gradient(var(--dot-color) 1.15px, transparent 1.15px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 35%, transparent 100%);
+  }
+
+  /* Transform-only skeleton shimmer */
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: rgba(148, 163, 184, 0.16);
+  }
+
+  .skeleton-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.42) 50%,
+      transparent 100%
+    );
+    animation: shimmer-slide 1.5s infinite;
+  }
+
+  .dark .skeleton-shimmer::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.1) 50%,
+      transparent 100%
+    );
+  }
+}
+
+@keyframes shimmer-slide {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
   }
 }

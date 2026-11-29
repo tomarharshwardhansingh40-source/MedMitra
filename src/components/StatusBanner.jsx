@@ -4,7 +4,7 @@ import { AlertOctagon, AlertTriangle, CheckCircle2, Siren } from 'lucide-react';
 const STATUS_THEMES = {
   'Mostly Normal': {
     container:
-      'border-green-200 bg-green-50/90 text-green-950 dark:border-green-900/70 dark:bg-green-950/35 dark:text-green-100',
+      'border-green-200 bg-green-50/85 text-green-950 shadow-glow-normal dark:border-green-800/70 dark:bg-green-950/35 dark:text-green-100',
     iconWrap:
       'bg-green-100 text-status-normal dark:bg-green-900/60 dark:text-green-400',
     badge:
@@ -14,7 +14,7 @@ const STATUS_THEMES = {
   },
   'Needs Attention': {
     container:
-      'border-amber-200 bg-amber-50/90 text-amber-950 dark:border-amber-900/70 dark:bg-amber-950/35 dark:text-amber-100',
+      'border-amber-200 bg-amber-50/85 text-amber-950 shadow-glow-attention dark:border-amber-800/70 dark:bg-amber-950/35 dark:text-amber-100',
     iconWrap:
       'bg-amber-100 text-status-attention dark:bg-amber-900/60 dark:text-amber-300',
     badge:
@@ -24,7 +24,7 @@ const STATUS_THEMES = {
   },
   'Consult Doctor Soon': {
     container:
-      'border-red-200 bg-red-50/90 text-red-950 dark:border-red-900/70 dark:bg-red-950/35 dark:text-red-100',
+      'border-red-200 bg-red-50/85 text-red-950 shadow-glow-critical dark:border-red-800/70 dark:bg-red-950/35 dark:text-red-100',
     iconWrap:
       'bg-red-100 text-status-critical dark:bg-red-900/60 dark:text-red-300',
     badge:

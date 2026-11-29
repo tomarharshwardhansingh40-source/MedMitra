@@ -52,7 +52,7 @@ export default function LifestyleTabs({ lifestyleTips = [] }) {
   const ActiveIcon = TABS.find((t) => t.key === activeTab)?.Icon || Utensils;
 
   return (
-    <div className="rounded-2xl border border-teal-100 bg-white p-5 shadow-card transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-6">
+    <div className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6">
       <h3 className="text-base font-bold text-slate-900 dark:text-white sm:text-lg">
         Everyday Wellness Tips
       </h3>

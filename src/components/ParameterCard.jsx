@@ -24,7 +24,7 @@ export default function ParameterCard({ parameter }) {
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
       transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-      className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-card transition-colors duration-300 hover:border-teal-200 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-teal-700 sm:p-5"
+      className="glass-card rounded-2xl p-4 shadow-card transition-colors duration-300 sm:p-5"
     >
       <button
         type="button"

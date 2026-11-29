@@ -1,5 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, Globe2, Lock, Sparkles, Stethoscope } from 'lucide-react';
+import MagneticButton from './ui/MagneticButton';
+import GradientText from './ui/GradientText';
+import TiltCard from './ui/TiltCard';
 
 const HEADLINE_WORDS = ['Understand', 'your', 'medical', 'report', 'in', '30', 'seconds.'];
 
@@ -14,7 +17,7 @@ const containerVariants = {
   visible: {
     transition: {
       staggerChildren: 0.06,
-      delayChildren: 0.08,
+      delayChildren: 0.12,
     },
   },
 };
@@ -37,7 +40,7 @@ const chipContainerVariants = {
   visible: {
     transition: {
       staggerChildren: 0.1,
-      delayChildren: 0.45,
+      delayChildren: 0.48,
     },
   },
 };
@@ -55,40 +58,22 @@ const chipVariants = {
   },
 };
 
-export default function Hero({ onTrySample }) {
+export default function Hero({ onTrySample, onScrollToUpload }) {
   const prefersReducedMotion = useReducedMotion();
 
   const handleScrollToUpload = () => {
-    document.getElementById('upload-section')?.scrollIntoView({ behavior: 'smooth' });
+    if (onScrollToUpload) {
+      onScrollToUpload();
+    } else {
+      document.getElementById('upload-section')?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
     <section
       id="top"
-      className="relative overflow-hidden bg-gradient-to-b from-brand-mint-soft via-white to-slate-50 px-4 pb-16 pt-14 transition-colors duration-300 dark:from-slate-900 dark:via-slate-900 dark:to-slate-950 sm:px-6 sm:pb-24 sm:pt-24"
+      className="relative overflow-hidden px-4 pb-16 pt-14 sm:px-6 sm:pb-24 sm:pt-24"
     >
-      {/* Soft floating gradient blobs (transform + opacity only) */}
-      <motion.div
-        aria-hidden="true"
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { y: [0, -18, 0], opacity: [0.45, 0.65, 0.45] }
-        }
-        transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute -left-24 -top-16 h-72 w-72 rounded-full bg-brand-mint/70 blur-3xl dark:bg-teal-900/35 sm:h-96 sm:w-96"
-      />
-      <motion.div
-        aria-hidden="true"
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { y: [0, 20, 0], opacity: [0.35, 0.55, 0.35] }
-        }
-        transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-        className="pointer-events-none absolute -right-24 top-20 h-80 w-80 rounded-full bg-teal-200/50 blur-3xl dark:bg-teal-800/25 sm:h-[26rem] sm:w-[26rem]"
-      />
-
       <div className="relative mx-auto max-w-4xl text-center">
         {/* Animated ECG / Heartbeat SVG line behind the headline */}
         <div
@@ -103,7 +88,7 @@ export default function Hero({ onTrySample }) {
           >
             <motion.path
               d="M0 75 L165 75 L195 75 L215 45 L235 105 L260 15 L285 125 L308 62 L328 75 L475 75 L505 75 L525 50 L542 100 L565 20 L588 120 L610 64 L630 75 L800 75"
-              stroke="#0d9488"
+              stroke="url(#ecg-gradient)"
               strokeWidth="3"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -127,16 +112,23 @@ export default function Hero({ onTrySample }) {
                     }
               }
             />
+            <defs>
+              <linearGradient id="ecg-gradient" x1="0" y1="0" x2="800" y2="0" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#0d9488" />
+                <stop offset="0.5" stopColor="#10b981" />
+                <stop offset="1" stopColor="#7c3aed" />
+              </linearGradient>
+            </defs>
           </svg>
         </div>
 
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ type: 'spring', stiffness: 260, damping: 24 }}
-          className="relative z-10 mb-5 inline-flex items-center gap-2 rounded-full border border-teal-200/80 bg-white/90 px-4 py-1.5 text-xs font-semibold text-brand-teal-dark shadow-sm backdrop-blur-sm dark:border-teal-800 dark:bg-slate-800/90 dark:text-teal-300 sm:text-sm"
+          transition={{ type: 'spring', stiffness: 260, damping: 24, delay: 0.08 }}
+          className="glass-card relative z-10 mb-5 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold text-brand-teal-dark shadow-sm dark:text-brand-neon-teal sm:text-sm"
         >
-          <span className="h-2 w-2 rounded-full bg-brand-teal dark:bg-teal-400" />
+          <span className="h-2 w-2 rounded-full bg-brand-emerald dark:bg-brand-neon-teal" />
           AI Medical Report Explainer
         </motion.div>
 
@@ -145,7 +137,7 @@ export default function Hero({ onTrySample }) {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="relative z-10 mx-auto max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl md:text-[3.35rem] md:leading-[1.15]"
+          className="relative z-10 mx-auto max-w-3xl text-3xl font-bold leading-tight tracking-tight text-slate-900 dark:text-white sm:text-5xl md:text-[3.4rem] md:leading-[1.15]"
         >
           {HEADLINE_WORDS.map((word, index) => {
             const isHighlight = word === '30' || word === 'seconds.';
@@ -153,9 +145,9 @@ export default function Hero({ onTrySample }) {
               <motion.span
                 key={`${word}-${index}`}
                 variants={wordVariants}
-                className={`inline-block ${isHighlight ? 'text-brand-teal dark:text-teal-400' : ''}`}
+                className="inline-block"
               >
-                {word}
+                {isHighlight ? <GradientText>{word}</GradientText> : word}
                 {index < HEADLINE_WORDS.length - 1 ? '\u00A0' : ''}
               </motion.span>
             );
@@ -179,43 +171,25 @@ export default function Hero({ onTrySample }) {
           transition={{ type: 'spring', stiffness: 260, damping: 22, delay: 0.42 }}
           className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-3"
         >
-          <motion.button
+          <MagneticButton
             type="button"
             onClick={handleScrollToUpload}
-            whileHover={prefersReducedMotion ? undefined : { y: -3 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 22 }}
-            className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-2xl bg-brand-teal px-7 py-4 text-base font-semibold text-white shadow-soft transition-colors hover:bg-brand-teal-dark focus:outline-none focus:ring-4 focus:ring-teal-500/25"
+            className="group rounded-2xl bg-gradient-to-r from-brand-teal to-brand-emerald px-7 py-4 text-base font-semibold text-white shadow-soft transition-colors hover:from-brand-teal-dark hover:to-emerald-600 dark:shadow-glow-teal"
           >
-            {!prefersReducedMotion && (
-              <motion.span
-                aria-hidden="true"
-                initial={{ x: '-140%', opacity: 0 }}
-                animate={{ x: ['-140%', '180%'], opacity: [0, 0.45, 0] }}
-                transition={{
-                  duration: 2.2,
-                  repeat: Infinity,
-                  repeatDelay: 2.4,
-                  ease: 'easeInOut',
-                }}
-                className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent"
-              />
-            )}
-            <span className="relative z-10">Upload Your Report</span>
-            <ArrowDown className="relative z-10 h-4 w-4 transition-transform group-hover:translate-y-0.5" />
-          </motion.button>
+            <span>Upload Your Report</span>
+            <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" />
+          </MagneticButton>
 
           {onTrySample && (
-            <motion.button
+            <MagneticButton
               type="button"
               onClick={onTrySample}
-              whileHover={prefersReducedMotion ? undefined : { y: -2 }}
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
-              className="inline-flex items-center gap-2 rounded-2xl border border-teal-200 bg-white px-5 py-4 text-sm font-semibold text-brand-teal-dark shadow-card transition-colors hover:bg-brand-mint-soft dark:border-teal-800 dark:bg-slate-800 dark:text-teal-300 dark:hover:bg-slate-700 sm:text-base"
+              shine={false}
+              className="glass-card rounded-2xl px-5 py-4 text-sm font-semibold text-brand-teal-dark shadow-card transition-colors hover:bg-white/90 dark:text-brand-neon-teal dark:hover:bg-white/10 sm:text-base"
             >
-              <Sparkles className="h-4 w-4 text-brand-teal dark:text-teal-400" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 text-brand-violet dark:text-brand-violet-light" aria-hidden="true" />
               <span>Try sample report</span>
-            </motion.button>
+            </MagneticButton>
           )}
         </motion.div>
 
@@ -227,15 +201,15 @@ export default function Hero({ onTrySample }) {
           className="relative z-10 mt-8 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3"
         >
           {TRUST_CHIPS.map(({ label, icon: Icon }) => (
-            <motion.div
-              key={label}
-              variants={chipVariants}
-              className="inline-flex items-center gap-2 rounded-2xl border border-teal-100 bg-white/95 px-4 py-2 text-xs font-medium text-slate-700 shadow-card transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800/95 dark:text-slate-200 sm:text-sm"
-            >
-              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-teal-300">
-                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span>{label}</span>
+            <motion.div key={label} variants={chipVariants}>
+              <TiltCard maxTilt={3} className="px-4 py-2">
+                <div className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200 sm:text-sm">
+                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-mint text-brand-teal-dark dark:bg-teal-500/20 dark:text-brand-neon-teal">
+                    <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>{label}</span>
+                </div>
+              </TiltCard>
             </motion.div>
           ))}
         </motion.div>

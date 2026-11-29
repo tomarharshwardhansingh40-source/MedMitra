@@ -1,21 +1,65 @@
-import { useState } from 'react';
-import { AnimatePresence, MotionConfig } from 'framer-motion';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion';
+import Lenis from 'lenis';
 import { Toaster } from 'react-hot-toast';
+import AuroraBackground from './components/AuroraBackground';
+import ScrollProgressBar from './components/ScrollProgressBar';
+import CursorSpotlight from './components/CursorSpotlight';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import UploadCard from './components/UploadCard';
 import ScanLoader from './components/ScanLoader';
-import ResultsDashboard from './components/ResultsDashboard';
-import ChatPanel from './components/ChatPanel';
+import ResultSkeletons from './components/ResultSkeletons';
+import SectionReveal from './components/ui/SectionReveal';
 import Footer from './components/Footer';
 import DisclaimerBar from './components/DisclaimerBar';
 import { useAnalyze } from './hooks/useAnalyze';
 
+const ResultsDashboard = lazy(() => import('./components/ResultsDashboard'));
+const ChatPanel = lazy(() => import('./components/ChatPanel'));
+
 export default function App() {
+  const prefersReducedMotion = useReducedMotion();
+  const lenisRef = useRef(null);
+
   const { analyze, loadSample, reset, loading, error, data, isMock } = useAnalyze();
   const [activeFile, setActiveFile] = useState(null);
   const [language, setLanguage] = useState('English');
   const [darkMode, setDarkMode] = useState(false);
+
+  useEffect(() => {
+    if (prefersReducedMotion) return;
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    lenisRef.current = lenis;
+
+    let rafId;
+    const raf = (time) => {
+      lenis.raf(time);
+      rafId = requestAnimationFrame(raf);
+    };
+    rafId = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      lenis.destroy();
+      lenisRef.current = null;
+    };
+  }, [prefersReducedMotion]);
+
+  const scrollToUpload = useCallback(() => {
+    const el = document.getElementById('upload-section');
+    if (!el) return;
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(el, { offset: -72 });
+    } else {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, []);
 
   const handleAnalyze = async ({ file, fileBase64, mimeType, language: lang, age, gender }) => {
     setActiveFile(file);
@@ -26,7 +70,7 @@ export default function App() {
   const handleTrySample = () => {
     setActiveFile(null);
     loadSample();
-    document.getElementById('upload-section')?.scrollIntoView({ behavior: 'smooth' });
+    scrollToUpload();
   };
 
   const handleReset = () => {
@@ -37,7 +81,11 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className={darkMode ? 'dark' : ''}>
-        <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
+        <div className="app-shell relative flex min-h-screen flex-col text-slate-900 transition-colors duration-300 dark:text-slate-100">
+          <AuroraBackground />
+          <ScrollProgressBar />
+          <CursorSpotlight />
+
           <Toaster
             position="top-center"
             toastOptions={{
@@ -48,42 +96,48 @@ export default function App() {
           <Navbar
             darkMode={darkMode}
             onToggleDarkMode={() => setDarkMode((prev) => !prev)}
+            onScrollToUpload={scrollToUpload}
           />
 
-          <main className="flex-1">
-            <Hero onTrySample={handleTrySample} />
+          <main className="relative z-20 flex-1">
+            <Hero onTrySample={handleTrySample} onScrollToUpload={scrollToUpload} />
 
-            <section
-              id="upload-section"
-              className="mx-auto max-w-5xl scroll-mt-20 px-4 py-10 sm:px-6 sm:py-14"
-            >
-              <AnimatePresence mode="wait">
-                {loading ? (
-                  <ScanLoader key="scan-loader" file={activeFile} />
-                ) : data ? (
-                  <ResultsDashboard
-                    key="results-dashboard"
-                    data={data}
-                    isMock={isMock}
-                    language={language}
-                    onReset={handleReset}
-                  />
-                ) : (
-                  <UploadCard
-                    key="upload-card"
-                    onAnalyze={handleAnalyze}
-                    onTrySample={handleTrySample}
-                    loading={loading}
-                    error={error}
-                    language={language}
-                    onLanguageChange={setLanguage}
-                  />
-                )}
-              </AnimatePresence>
-            </section>
+            <SectionReveal className="mx-auto max-w-5xl scroll-mt-20 px-4 py-10 sm:px-6 sm:py-14">
+              <section id="upload-section">
+                <AnimatePresence mode="wait">
+                  {loading ? (
+                    <ScanLoader key="scan-loader" file={activeFile} />
+                  ) : data ? (
+                    <Suspense key="results-suspense" fallback={<ResultSkeletons />}>
+                      <ResultsDashboard
+                        key="results-dashboard"
+                        data={data}
+                        isMock={isMock}
+                        language={language}
+                        onReset={handleReset}
+                      />
+                    </Suspense>
+                  ) : (
+                    <UploadCard
+                      key="upload-card"
+                      onAnalyze={handleAnalyze}
+                      onTrySample={handleTrySample}
+                      loading={loading}
+                      error={error}
+                      language={language}
+                      onLanguageChange={setLanguage}
+                    />
+                  )}
+                </AnimatePresence>
+              </section>
+            </SectionReveal>
           </main>
 
-          {data && <ChatPanel reportSummary={data.patientSummary} language={language} />}
+          {data && (
+            <Suspense fallback={null}>
+              <ChatPanel reportSummary={data.patientSummary} language={language} />
+            </Suspense>
+          )}
 
           <Footer />
           <DisclaimerBar />

@@ -111,7 +111,7 @@ export default function ResultsDashboard({ data, isMock, language, onReset }) {
       {/* 2. Summary Card + Read Aloud */}
       <motion.div
         variants={sectionItem}
-        className="rounded-2xl border border-teal-100 bg-white p-5 shadow-card transition-colors duration-300 dark:border-slate-700 dark:bg-slate-800 sm:p-6"
+        className="glass-card rounded-2xl p-5 shadow-card transition-colors duration-300 sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-brand-teal-dark dark:text-teal-400">

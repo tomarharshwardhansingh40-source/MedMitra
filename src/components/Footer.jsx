@@ -2,7 +2,7 @@ import { Activity } from 'lucide-react';
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200/80 bg-white px-4 py-8 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900 sm:px-6">
+    <footer className="relative z-20 border-t border-teal-100/80 bg-white/75 px-4 py-8 transition-colors duration-300 dark:border-white/10 dark:bg-[#06141b]/75 sm:px-6">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-center sm:flex-row sm:text-left">
         <div className="flex items-center gap-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-mint text-brand-teal-dark dark:bg-teal-950 dark:text-teal-300">
